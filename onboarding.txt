@@ -1,0 +1,526 @@
+<!-- ==================== BUILD STATUS (updated 2026-12-07 against agency-city reworked onboarding) ====================
+IMPLEMENTED:
+- 5-stage + Final Summary modular onboarding (`static/js/onboarding/*`, `static/css/onboarding.css`):
+  1) Company Setup (company name, free-text description, user display name)
+  2) Build Your AI Workforce (dynamic `agent.md` scanning, description-driven `POST /api/agents/recommend`,
+     agent inspection modal, non-mandatory per-agent Name + randomize, Personality, and Purpose customization)
+  3) Connect AI Providers (BYOK OpenAI/Anthropic/Gemini CRUD + real test & model fetch + per-agent assignment;
+     Coding Agent Accounts for Kilo Code, Qwen Code, MiniMax, OpenCode, Qoder with separate Auth / Model API / CLI Exec
+     checks; Free Models Only live catalog discovery & backend enforcement; explicit Local Simulation mode)
+  4) Work Folder (folder validation, create-with-confirmation, directory browser, security boundary notice,
+     optional GitHub PAT & OAuth Device Flow + clone/link remote)
+  5) Tools (optional Composio API key verification + toolkits/MCP discovery, probed Agent CLIs, local SKILL.md bundles,
+     folder import, search/filter)
+  6) Final "Enter Your Agency HQ" summary & initialization
+- Companion `/wizard` terminal setup script: `agency-city/scripts/setup-wizard.sh` (writes `.env`, auto-loaded on boot).
+- OS credential storage via `keyring` (`src/credentials.rs`), separate `data/providers.json` (`src/providers.rs`),
+  and dynamic header/usage tracking + live streaming provider chat routing.
+=========================================================================================== -->
+
+# Feature Addition: First-Time User Onboarding System
+
+Implement a complete, mandatory first-time onboarding experience for the AI Agent Agency application.
+
+The onboarding should introduce users to their company workspace, allow them to select and customize their AI workforce, configure their AI providers, choose their work folder, and equip the agency with tools before entering the virtual headquarters.
+
+The experience should feel like establishing a real AI company, not completing a generic registration form.
+
+Use a polished, immersive, dark-first design consistent with the main application.
+
+The onboarding consists of **five stages and one final confirmation screen**.
+
+---
+
+# STAGE 1 — COMPANY SETUP
+
+### Objective
+Understand the user's company, its purpose, and how they want to be addressed.
+
+Create a clean onboarding screen with three fields:
+
+**1. Company Name**
+- Text input.
+- Example: Podeus Agency.
+- This becomes the agency's official workspace name.
+
+**2. What will your company do?**
+- Large text area.
+- Ask users to describe their company's purpose, industry, services, and objectives.
+- Example: "My company specializes in content creation, YouTube automation, social media management, and digital marketing."
+
+**3. What should we call you?**
+- Text input.
+- Example: Wilbert.
+- This is the user's preferred display name.
+
+Use the company description to determine which agents should be recommended in Stage 2.
+
+Validate required fields before allowing users to continue.
+
+---
+
+# STAGE 2 — BUILD YOUR AI WORKFORCE
+
+### Objective
+Allow users to choose the AI agents that will operate their company.
+
+This stage must dynamically load agents from an external company agency directory that I will provide.
+
+The directory contains multiple `agent.md` files. Each file represents an individual AI agent.
+
+### Agent Directory Integration
+
+The application must:
+1. Read the supplied agency directory.
+2. Automatically discover available `agent.md` files.
+3. Parse agent metadata, instructions, descriptions, skills, and configuration.
+4. Generate agent selection cards dynamically.
+5. Allow users to inspect agents before selecting them.
+6. Allow multiple agent selections.
+7. Import selected agent configurations into the user's agency workspace.
+
+Do not hardcode agent names or available agents into the frontend.
+
+The supplied directory must be the source of truth for the available agent catalog.
+
+### Agent Selection Interface
+
+Display:
+- Agent name.
+- Agent avatar or icon.
+- Description.
+- Responsibilities.
+- Skills.
+- Available tools.
+- Capabilities.
+
+Include:
+- Recommended Agents section.
+- Browse All Agents section.
+- Search functionality.
+- Category filters.
+- Multi-selection.
+- Selected agent counter.
+- Agent preview.
+- Select All Recommended button.
+- Ability to deselect agents.
+
+Users should also be able to add more agents later through the main workspace.
+
+### Intelligent Agent Recommendations
+
+Use the company name and description from Stage 1 to recommend suitable agents.
+
+Recommendations must be based on agents that actually exist in the supplied directory.
+
+Examples:
+
+**Content Creation / YouTube Agency**
+- Video Editor Agent.
+- YouTube Automation Agent.
+- Scriptwriter Agent.
+- Content Researcher.
+- Social Media Manager.
+
+**Software Development Company**
+- Software Developer.
+- Frontend Developer.
+- Backend Developer.
+- Code Reviewer.
+- QA Engineer.
+
+**Digital Marketing Agency**
+- Marketing Strategist.
+- SEO Specialist.
+- Copywriter.
+- Social Media Manager.
+
+**Financial Services**
+- Financial Analyst.
+- Research Agent.
+- Accountant.
+
+**General Business**
+- Manager.
+- Executive Assistant.
+- Researcher.
+- Business Analyst.
+
+These are recommendation examples, not hardcoded agents. Only recommend agents available in the supplied directory.
+
+Show recommended agents first, with a clear visual distinction from the remaining catalog.
+
+### Agent Customization
+
+Every agent a user selects must be customizable during Stage 2, before moving on. For each selected agent, provide a customization card or expandable panel with:
+
+**1. Name**
+- Editable display name.
+- Prefilled with the agent's name from its `agent.md` definition.
+- Offer friendly name suggestions (with a dice/randomize button), for example Bob, Ada, Grace.
+- The custom name is what appears on the agent's home sign, its character, and in `@` mentions.
+
+**2. Personality**
+- Editable personality settings per agent: job title, archetype, traits (multi-select), tone (for example playful, blunt, formal), and verbosity.
+- Prefilled from the agent's `agent.md` definition where available, and editable from there.
+- These settings must actually influence the agent's replies, not just be cosmetic metadata.
+
+**3. Purpose**
+- Free-text field describing what this specific agent is responsible for inside the user's company (its role and objectives).
+- Prefilled with the agent's description from its `agent.md` definition.
+- Used for task routing and recommendation quality later, so it should be stored with the agent's configuration.
+
+Customization must never be mandatory — every field keeps a sensible prefilled default so a user can accept all defaults and continue. Customized values must be persisted with the agent instance and editable later in the main workspace (Crew panel), not only during onboarding.
+
+---
+
+# STAGE 3 — CONNECT AI PROVIDERS
+
+### Objective
+Configure how the selected agents will access AI models.
+
+Present three connection methods.
+
+## OPTION A — BRING YOUR OWN KEY (BYOK)
+
+Allow users to connect their own AI API providers.
+
+Support:
+
+**OpenAI-Compatible API**
+- Provider name.
+- API Base URL.
+- API key.
+- Model identifier.
+- Custom headers where supported.
+- Connection testing.
+
+**Anthropic-Compatible API**
+- Provider name.
+- API endpoint.
+- API key.
+- Model identifier.
+- Required headers and API version configuration.
+- Connection testing.
+
+Requirements:
+- Add providers.
+- Edit providers.
+- Delete providers.
+- Test connections.
+- Fetch available models when supported.
+- Manually enter model identifiers.
+- Assign different models to different agents.
+- Set a default model.
+
+Allow custom compatible endpoints, not just official OpenAI and Anthropic services.
+
+Securely store API credentials. Never expose API keys in frontend code, logs, or browser-visible configuration.
+
+## OPTION B — CONNECT EXISTING AI CODING AGENT ACCOUNTS
+
+Allow users to connect supported external AI coding-agent platforms.
+
+Include these providers:
+
+- Kilo Code.
+- Qwen Code.
+- MiniMax.
+- OpenCode.
+- Qoder.
+
+Each provider should have an individual connection card containing:
+- Provider logo.
+- Provider name.
+- Short description.
+- Authentication method.
+- Connection status.
+- Sign-in or configuration button.
+- Available models and capabilities.
+
+### Authentication Requirements
+
+Use each provider's officially supported authentication method.
+
+Depending on the provider, this may involve:
+- OAuth.
+- CLI authentication.
+- API keys.
+- Local authentication sessions.
+- Official SDKs or integrations.
+
+Do not assume that all providers expose the same API or authentication method.
+
+Distinguish between:
+1. Account authentication.
+2. Model API access.
+3. Coding-agent execution access.
+
+These are different capabilities.
+
+Never simulate successful authentication or display a connected status without verifying the actual connection.
+
+If a provider requires a local CLI installation, provide installation instructions and a connection test.
+
+## OPTION C — FREE MODELS ONLY
+
+Provide an optional setting called:
+
+**Free Models Only**
+
+Description:
+"Use currently available free AI models without requiring paid API access."
+
+When enabled:
+- Only show models with verified zero-cost inference.
+- Hide paid models.
+- Display available free models from supported providers.
+- Show provider names.
+- Show model names and capabilities.
+- Show context window where available.
+- Show rate limits and usage restrictions.
+- Allow users to select a default free model.
+- Allow different agents to use different free models.
+- Automatically refresh the available free-model catalog.
+
+### Free Model Discovery
+
+Do not use a hardcoded list of supposedly free models.
+
+Research and integrate official provider documentation and live model catalogs.
+
+Investigate:
+- Kilo Code Auto Free models.
+- OpenCode free-model catalog.
+- Google Gemini API free-tier models.
+- Other officially available free inference providers.
+
+Also investigate Qwen Code, MiniMax, and Qoder, but do not automatically classify subscription-based or promotional access as free API access.
+
+A model is considered free only if its inference cost is genuinely zero under the applicable usage conditions.
+
+A temporary trial, subscription benefit, promotional credit, or limited account credit must not be classified as permanently free.
+
+If free-model availability cannot be verified, do not display the model as free.
+
+### Free-Only Persistence
+
+When enabled:
+- Save the preference to the user's account.
+- Apply the restriction across all agents.
+- Persist after application restarts.
+- Hide paid models from model selection.
+- Enforce the restriction in the backend, not just the frontend.
+- Allow users to disable the setting later in Settings → Application → Providers.
+
+When disabled, restore all models permitted by the user's connected providers.
+
+IMPORTANT: Changing free-only mode must never silently switch an agent to a paid model.
+
+If a previously selected free model becomes unavailable, notify the user and request an alternative.
+
+---
+
+# STAGE 4 — WORK FOLDER
+
+### Objective
+
+Choose the local folder the agency operates in: the directory its terminal commands, file access, Git operations and uploads are scoped to.
+
+**Work folder selection**
+
+- Show the currently detected default folder.
+- Let the user browse to or type any local folder path.
+- Create the folder if it does not exist (with confirmation).
+- Validate that the folder is readable and writable before continuing.
+- Show what the folder will be used for: terminal commands, the file tree, Git status and diffs, and uploaded attachments.
+- Clearly state the security boundary: file reads, the file tree and terminal execution are restricted to this folder, and paths that escape it are refused.
+
+**Optional GitHub connection**
+
+This feature must be optional and skippable. The agency works fully without it.
+
+Provide a "Connect GitHub" card with:
+
+- Connect using a personal access token (PAT), and OAuth device flow where supported.
+- Request only the minimum scopes needed (repository read/write).
+- Once connected, let the user:
+  - Pick an existing repository and clone it into the work folder.
+  - Or connect the work folder itself to an existing remote repository (add remote, set upstream, initial fetch).
+- Show connection status, connected account, and the selected repository.
+- Support disconnecting and switching repositories.
+- Store the token securely (OS credential storage), never expose it in frontend code or logs, and never display a connected status without verifying the credentials.
+- A failed connection must never block completing onboarding — the user can continue with a plain local folder and connect GitHub later from Settings.
+
+---
+
+# STAGE 5 — TOOLS
+
+### Objective
+
+Equip the agency with additional capabilities: skills, agent CLIs, and MCP servers. This stage is optional and skippable; the agency must work fully without any tools.
+
+### Composio connection
+
+Provide a prominent connection card for **Composio (composio.dev)**:
+
+- A single API key input field labeled for the user's Composio API key.
+- A "Verify connection" button that calls the Composio API with the entered key and only shows a connected state after a successful verification.
+- Show the connected account and the list of toolkits/integrations available through the user's Composio account.
+- Store the API key securely (OS credential storage); never expose it in frontend code or logs.
+- Allow updating or removing the key.
+- Composio-managed tools (its toolkits and MCP server endpoints) should appear in the Tools catalog alongside locally discovered items, clearly labeled as Composio-connected.
+- A failed or empty Composio key must never block continuing — the stage stays skippable and the key can be added later from Settings.
+
+### Tools catalog
+
+Discover and list available tools from all sources:
+
+1. **Skills** — bundles containing a `SKILL.md`, found in known locations (for example `~/.minimax/skills`, `~/.claude/skills`, a `skills/` folder in the work folder) or imported from any local folder via a folder picker.
+2. **Agent CLIs** — installed coding-agent CLIs the agency can delegate to (for example Codex, Claude Code, Qwen Code, Gemini CLI, Cursor, Copilot, OpenCode, Windsurf, Aider). Detect installations; for each, show its name, description, detected install status, and authentication method.
+3. **MCP servers** — locally configured MCP servers and Composio-provided MCP endpoints, with name, description and connection status.
+
+For every tool card show: icon/logo, name, short description, source (local, imported, or Composio), status, and an enable/disable toggle. Support a multi-select "add to agency" flow, a search/filter box, an "import folder" action, and a clear skip option stating tools can be added later from Settings.
+
+Never simulate tool availability: only list tools that were actually discovered or actually verified through the Composio connection.
+
+---
+
+# FINAL STAGE — INITIALIZE YOUR AGENCY
+
+After completing the five stages, display a company setup summary.
+
+Show:
+
+- Company name.
+- User display name.
+- Company description.
+- Selected agents with their customized names, personalities and purposes.
+- Connected providers.
+- Default AI model.
+- Free-only mode status.
+- Work folder, and GitHub connection status if connected.
+- Enabled tools (skills, agent CLIs, MCP servers) and Composio connection status.
+
+Include a prominent button:
+
+**Enter Your Agency HQ**
+
+When clicked:
+
+1. Save the complete onboarding configuration.
+2. Create the user's agency workspace.
+3. Initialize the selected agent instances with their customizations applied.
+4. Assign each agent its own home.
+5. Initialize the central HQ.
+6. Configure agent model assignments.
+7. Initialize provider connections.
+8. Apply free-only restrictions if enabled.
+9. Set the work folder and initialize Git/GitHub integration if connected.
+10. Register the selected tools and Composio connection.
+11. Load the main application workspace.
+
+The user should enter the virtual office and see their selected agents already occupying their individual homes.
+
+---
+
+# ONBOARDING DESIGN REQUIREMENTS
+
+Create an immersive, premium onboarding interface.
+
+### Visual Design
+- Dark-first interface.
+- Modern typography.
+- Subtle animations.
+- Clean layouts.
+- Sophisticated accent colors.
+- Smooth transitions between stages.
+- Consistent styling with the main workspace.
+- Clear visual hierarchy.
+- Professional provider cards.
+- Interactive agent selection cards.
+
+Avoid generic registration-page styling.
+
+### Navigation
+- Five-stage progress indicator.
+- Back and Continue buttons.
+- Current stage indicator.
+- Smooth transitions.
+- Preserve user selections when navigating backward.
+- Save progress between stages.
+
+### Functional Requirements
+- Mandatory onboarding for first-time users.
+- Do not show onboarding again after successful completion unless the user resets it.
+- Validate required information.
+- Handle failed provider connections.
+- Display loading and error states.
+- Support adding agents later.
+- Support changing providers later.
+- Allow provider setup to be skipped only if another valid execution method exists, or if the user explicitly enters demo mode.
+- Clearly label simulated functionality.
+
+---
+
+# TECHNICAL ARCHITECTURE
+
+Keep onboarding separate from the main workspace.
+
+Suggested structure:
+
+```text
+src/
+├── onboarding/
+│   ├── OnboardingLayout
+│   ├── CompanySetup
+│   ├── AgentSelection
+│   ├── AgentCustomization
+│   ├── ProviderSetup
+│   ├── FreeModelSelector
+│   ├── WorkFolderSetup
+│   ├── GitHubConnect
+│   ├── ToolsSetup
+│   ├── ComposioConnection
+│   ├── AgencySummary
+│   └── AgencyInitialization
+│
+├── agents/
+│   ├── AgentRegistry
+│   ├── AgentLoader
+│   ├── AgentParser
+│   └── AgentRecommendations
+│
+├── providers/
+│   ├── ProviderRegistry
+│   ├── Authentication
+│   ├── ModelDiscovery
+│   ├── FreeModelFilter
+│   └── CredentialManager
+│
+└── workspace/
+    └── MainWorkspace
+```
+
+Keep onboarding data, agent configurations, provider credentials, and workspace settings separate.
+
+Make the architecture modular so new agents and providers can be added without rewriting the onboarding interface.
+
+# FINAL EXPECTATION
+
+The onboarding should establish the user's company, build its initial AI workforce, and connect its intelligence providers.
+
+The transition into the main virtual office should feel like opening a newly established AI agency.
+
+Prioritize:
+1. Reliable onboarding flow.
+2. Dynamic `agent.md` discovery.
+3. Intelligent agent recommendations.
+4. Genuine provider authentication.
+5. Verified free-model discovery.
+6. Persistent configuration.
+7. High-quality visual design.
+
+Do not build a static mockup. Implement functional interactions and real integrations wherever supported.
+
+Clearly distinguish implemented functionality from simulated functionality. Never fabricate agents, provider connections, free-model availability, or successful execution.

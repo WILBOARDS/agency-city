@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agency City</title>
+<link rel="stylesheet" href="static/style.css?v=0.6">
+<link rel="stylesheet" href="static/css/onboarding.css?v=0.6">
+<link rel="stylesheet" href="static/css/chat.css?v=0.6">
+<link rel="stylesheet" href="static/css/dock.css?v=0.6">
+<link rel="stylesheet" href="static/css/crew.css?v=0.6">
+</head>
+<body>
+
+<!-- ============ Onboarding wizard (5-stage + HQ Summary) ============ -->
+<div id="onboarding" class="hidden">
+  <div class="wizard-shell">
+    <div class="wizard-header">
+      <div class="wizard-brand">
+        <div class="wizard-brand-left">
+          <div class="wizard-logo">🏙️</div>
+          <div>
+            <h1 id="wizard-title">Stage 1 — Company Setup</h1>
+            <p class="wizard-sub" id="wizard-sub">Establish your agency's name, mission, and how your team addresses you.</p>
+          </div>
+        </div>
+        <span id="wizard-stage-pill" class="wizard-stage-pill">Stage 1 of 5</span>
+      </div>
+      <div class="wizard-stepper" id="wizard-stepper"></div>
+    </div>
+
+    <div class="wizard-body">
+      <div id="wizard-error" class="ob-error hidden"></div>
+      <div id="wizard-body"></div>
+    </div>
+
+    <div class="wizard-footer">
+      <div class="wizard-footer-left">
+        <button id="btn-back" class="btn ghost">Back</button>
+      </div>
+      <div class="wizard-footer-right">
+        <button id="btn-skip" class="btn ghost hidden">Skip for now</button>
+        <button id="btn-next" class="btn primary">Continue</button>
+        <button id="btn-finish" class="btn primary hidden">Enter Your Agency HQ 🏙️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Main app ============ -->
+<div id="app" class="hidden">
+  <aside id="chat">
+    <header class="chat-head">
+      <div class="chat-title">
+        <span class="chat-mark">🏙️</span>
+        <div>
+          <strong id="chat-company">Agency City</strong>
+          <small id="chat-provider">simulation mode</small>
+          <small id="chat-folder" class="chat-folder"></small>
+        </div>
+      </div>
+      <div class="head-actions">
+        <span id="token-badge" class="token-badge" title="Agency City runs every reply locally — nothing is sent to a model provider">0 API tokens</span>
+        <button id="btn-dock" title="Toggle the workbench" class="icon-btn">🧰</button>
+        <button id="btn-night" title="Toggle day/night" class="icon-btn">🌙</button>
+        <button id="btn-reset" title="Redo onboarding" class="icon-btn">⚙️</button>
+      </div>
+    </header>
+    <div id="messages"></div>
+    <div id="composer-slot"></div>
+  </aside>
+
+  <main id="city-wrap">
+    <div id="city">
+      <div class="sky"></div>
+      <div class="sky-haze"></div>
+      <div class="celestial sun"></div>
+      <div class="celestial moon"></div>
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <div class="cloud c3"></div>
+      <div class="stars" id="stars"></div>
+      <div class="skyline">
+        <div class="bg-b" style="--h:90px; left:4%"></div>
+        <div class="bg-b" style="--h:130px; left:12%"></div>
+        <div class="bg-b" style="--h:70px;  left:22%"></div>
+        <div class="bg-b" style="--h:110px; left:58%"></div>
+        <div class="bg-b" style="--h:80px;  left:68%"></div>
+        <div class="bg-b" style="--h:120px; left:80%"></div>
+      </div>
+      <div class="grass"></div>
+      <div class="street"></div>
+      <div class="sidewalk"></div>
+      <div id="props"></div>
+      <div id="fireflies"></div>
+      <div id="buildings"></div>
+      <div id="chars"></div>
+      <div id="city-greeting"></div>
+      <div id="city-ticker" class="city-ticker"></div>
+    </div>
+  </main>
+
+  <aside id="dock" class="collapsed">
+    <div id="dock-tabs" class="dock-tabs"></div>
+    <div id="dock-body" class="dock-body"></div>
+  </aside>
+</div>
+
+<div id="toasts" class="toasts"></div>
+
+<script src="static/js/core.js?v=0.6"></script>
+<script src="static/js/onboarding/layout.js?v=0.6"></script>
+<script src="static/js/onboarding/company.js?v=0.6"></script>
+<script src="static/js/onboarding/agents.js?v=0.6"></script>
+<script src="static/js/onboarding/providers.js?v=0.6"></script>
+<script src="static/js/onboarding/workfolder.js?v=0.6"></script>
+<script src="static/js/onboarding/tools.js?v=0.6"></script>
+<script src="static/js/onboarding/summary.js?v=0.6"></script>
+<script src="static/js/city.js?v=0.6"></script>
+<script src="static/js/chat.js?v=0.6"></script>
+<script src="static/js/dock.js?v=0.6"></script>
+<script src="static/js/crew.js?v=0.6"></script>
+</body>
+</html>

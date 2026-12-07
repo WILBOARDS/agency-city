@@ -1,0 +1,14 @@
+# Independent skill clones — each keeps its own .git
+/skills/
+
+# Build artifacts
+agency-city/target/
+node_modules/
+
+# Local secrets
+.env
+*.env.local
+
+# OS noise
+Thumbs.db
+.DS_Store

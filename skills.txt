@@ -1,0 +1,42 @@
+<!-- ==================== SKILLS INFO (updated 2025-12-07) ====================
+INSTALL POLICY: skills are installed PROJECT-ONLY (into "agent agency/skills/"), never
+globally. The GitHub repos below are INSTALLED (shallow git clone, verified). The npx list
+at the bottom is REFERENCE ONLY — do not run those installs for this project.
+
+Each cloned repo contains SKILL.md bundles the agency can import (onboarding tools step or
+Crew > Settings > skills folder import, which discovers SKILL.md in a folder). Some repos
+also ship CLIs/plugins that need their own setup — noted per repo. To update a skill:
+git -C "agent agency/skills/<repo>" pull. To add a new one: git clone --depth 1 <url>.
+=========================================================================================== -->
+
+## INSTALLED — GitHub repos, project-only (cloned into agent agency/skills/)
+
+- https://github.com/mattpocock/skills.git — "Skills For Real Engineers": small, composable, adaptable daily-engineering skills (not process-owning frameworks like GSD/BMAD). 40 SKILL.md files. Cloned as skills/skills.
+- https://github.com/obra/superpowers.git — Complete software-development methodology for coding agents built on composable skills (brainstorming, planning, executing plans, parallel agents, finishing branches). 15 SKILL.md files. Cloned as skills/superpowers.
+- https://github.com/affaan-m/ECC.git — "ECC, the agent harness operating system": huge harness/audit/eval skill collection (accessibility, agent-architecture-audit, agent-eval, agent-harness-construction, ...). 1089 SKILL.md files. Cloned as skills/ECC.
+- https://github.com/DietrichGebert/ponytail.git — "Ponytail, the lazy senior dev": skill pack (ponytail, -audit, -debt, -gain, -help, ...) for senior-dev-style review and debt handling. 12 SKILL.md files; also ships an npm CLI. Cloned as skills/ponytail.
+- https://github.com/Graphify-Labs/graphify.git — Graphify: knowledge-graph tooling for agents (skills/graphify + graphify/skill.md). 2 SKILL.md files; also ships a Dockerfile/CLI. Cloned as skills/graphify.
+- https://github.com/Egonex-AI/Understand-Anything.git — Turns any codebase/knowledge base/docs into an interactive knowledge graph you can explore and query; works with Claude Code, Codex, Cursor, Copilot, Gemini CLI. 9 SKILL.md files. Cloned as skills/Understand-Anything.
+- https://github.com/JuliusBrussee/caveman.git — Caveman: coding-agent harness/skill pack (cavecrew, caveman, caveman-commit, caveman-compress, caveman-discover, ...). 28 SKILL.md files; also ships a CLI. Cloned as skills/caveman.
+- https://github.com/thedotmack/claude-mem.git — claude-mem: persistent memory layer/plugin for coding agents (memory across sessions). 47 SKILL.md files; plugin/CLI setup required beyond the clone. Cloned as skills/claude-mem.
+- https://github.com/headroomlabs-ai/headroom.git — Headroom: context-compression layer for AI agents (compresses large agent prompts before they hit the model). 2 SKILL.md files; Rust binary/CLI setup required. Cloned as skills/headroom.
+- https://github.com/open-gsd/gsd-pi.git — GSD Pi: local-first coding agent for planning, implementing, verifying and tracking project work (terminal agent + worktree-aware Git automation). 56 SKILL.md files; npm package @opengsd/gsd-pi. Cloned as skills/gsd-pi.
+- https://github.com/ayghri/i-have-adhd.git — ADHD-friendly agent output formatting skill. 2 SKILL.md files. Cloned as skills/i-have-adhd.
+- https://github.com/google/elephant-goldfish-model.git — EGM: "Design with an elephant. Review with a goldfish." — design/review workflow skills (egm-bootstrap, egm-brainstorm, egm-draft, egm-drift-report, egm-lite, ...). 9 SKILL.md files. Cloned as skills/elephant-goldfish-model.
+- https://github.com/goodnight000/api-anything.git — "The web, as an API for agents": an agent learns a site's API from its own traffic, then any agent can call it as JSON via MCP/CLI. 1 SKILL.md. Cloned as skills/api-anything.
+- https://github.com/morluto/rea.git — REA "Reverse Engineer Anything": lets a coding agent look inside an app/game/website, explain how a feature works down to the binary level, and rebuild it. 8 SKILL.md files. Cloned as skills/rea.
+
+## REFERENCE ONLY — NOT installed (npx skills add; global installs, excluded on purpose)
+
+npx skills add anthropics/skills
+npx skills add anthropics/claude-code
+npx skills add anthropics/k12-teacher-skills
+npx skills add browser-use/browser-use
+npx skills add microsoft/skills
+npx skills add openai/codex-security
+npx skills add vercel-labs/skills
+npx skills add cloudflare/skills
+npx skills add github/awesome-copilot
+npx skills add google-gemini/gemini-cli
+npx skills add google-labs-code/stitch-skills
+npx skills add nvidia/skills

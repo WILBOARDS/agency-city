@@ -1,0 +1,542 @@
+<!-- ==================== BUILD STATUS (verified 2025-12-07 against agency-city v0.2.0) ====================
+This is the ORIGINAL design brief (input spec), not a description of the current build.
+Implemented as specified: office map with agent homes + HQ travel animation, @ mentions,
+/ command menu, ! terminal passthrough, file uploads, workbench (terminal/browser/files/git),
+resizable panels, onboarding redo, localhost-only server, path-escape protection.
+
+DIVERGED FROM THIS SPEC in the actual build:
+- "Monitor" panel became the USAGE panel (token/message counters; zero API tokens by design).
+- Floating window manager became a dock/tab workbench (Terminal, Browser, Files, Git, Usage, Loops).
+- Full Settings page became Crew > Settings.
+- No AI provider calls: replies are composed locally from agent .md definitions (provider: "simulation").
+- NEW feature not in this spec: Loops (recurring scheduled agent work, see README).
+Read prompt v1.1.txt for the planned backend stack (NOT yet implemented).
+=========================================================================================== -->
+
+# Build an Immersive AI Agent Agency Workspace
+
+## 1. Project Overview
+
+Design and build a highly immersive, customizable AI Agent Agency interface.
+
+The application should feel like a combination of:
+- A virtual office simulation.
+- A multi-agent AI workspace.
+- A professional desktop productivity environment.
+- A ChatGPT / Claude-style conversational interface.
+
+The central concept is that users manage an agency of AI agents. Each agent has its own home, identity, skills, and responsibilities.
+
+Agents initially remain inside their individual homes. When a user calls an agent through the chatbox using `@AgentName`, that agent should leave its home and travel to the central headquarters (HQ), visually representing that it has been assigned a task.
+
+The interface should prioritize immersion, usability, customization, and functionality.
+
+Do not make this look like a conventional SaaS dashboard. It should feel like an interactive digital environment.
+
+---
+
+## 2. Main Workspace Layout
+
+The main workspace consists of four primary areas:
+
+1. **Office Map / Virtual Environment**
+2. **AI Chatbox**
+3. **Terminal (Optional)**
+4. **Monitor / Activity Panel (Optional)**
+
+The layout must be flexible and resizable.
+
+### Office Map
+
+The office map is the visual centerpiece of the application.
+
+Requirements:
+- Display a virtual office environment with individual agent homes.
+- Every agent has a designated home or workspace.
+- Display a central HQ where agents gather when assigned tasks.
+- Agents should have recognizable visual representations, such as animated characters, avatars, or small 2D sprites.
+- Agents initially remain at their respective homes.
+- When called through the chatbox, the corresponding agent should animate and travel from its home to the HQ.
+- Agents should visibly indicate their current status:
+  - Idle
+  - Traveling
+  - Working
+  - Completed
+  - Error
+- Multiple agents should be able to occupy the HQ simultaneously.
+- Agents should return home when they have completed their assigned tasks, unless configured otherwise.
+- Clicking an agent should open its Agent Editor.
+
+The office should support customization, including:
+- Office layouts.
+- Furniture and decorations.
+- Agent homes and positions.
+- HQ appearance.
+- Environment themes.
+- Zooming and panning.
+- Adjustable map dimensions.
+
+The environment should be visually rich but not interfere with productivity.
+
+### Agent Interaction
+
+Agents must have individual identities and configurations.
+
+When clicking an agent, open an Agent Editor containing:
+
+- Agent name.
+- Avatar.
+- Description.
+- Role.
+- Personality / system instructions.
+- Assigned model.
+- Available skills.
+- Connected tools.
+- Permissions.
+- Current status.
+- Task history.
+
+The Agent Editor should only appear when an agent is clicked. It should remain hidden otherwise.
+
+Do not permanently occupy workspace space with the editor. Prefer a floating panel, side drawer, or contextual window.
+
+---
+
+## 3. Chatbox
+
+The chatbox is the primary interaction method.
+
+Its functionality and overall experience should resemble ChatGPT and Claude.
+
+### Chat Interface
+
+Include:
+- Conversation history.
+- Message input.
+- Send button.
+- Stop generation button.
+- Markdown rendering.
+- Code syntax highlighting.
+- Code block copying.
+- File attachments.
+- Image attachments.
+- Streaming responses.
+- Message timestamps.
+- Conversation management.
+- New conversation button.
+
+The interface should support both normal conversations and agent-directed tasks.
+
+### Agent Mentions
+
+When the user types `@`, display an autocomplete popup containing the available agents.
+
+Example:
+
+`@Researcher`
+`@Developer`
+`@Designer`
+`@Analyst`
+
+Requirements:
+- Show agent avatars and names.
+- Display a short description of each agent.
+- Allow keyboard navigation.
+- Filter agents dynamically as the user types.
+- Allow selecting multiple agents.
+- Support Enter to confirm a selection and Escape to close the popup.
+
+Once an agent is selected and the message is submitted:
+1. Identify the requested agent.
+2. Assign the task to that agent.
+3. Trigger its traveling animation from its home to HQ.
+4. Update its status to Working.
+5. Display its task activity in the interface.
+6. Stream its response into the chatbox.
+7. Update its status when the task finishes.
+
+### Skills Autocomplete
+
+When the user types `/`, display a skills autocomplete popup.
+
+Example:
+
+`/web-search`
+`/coding`
+`/file-analysis`
+`/research`
+`/terminal`
+`/browser`
+
+Requirements:
+- Show available skills.
+- Display skill descriptions.
+- Allow searching and filtering.
+- Support keyboard navigation.
+- Allow multiple skills to be used where appropriate.
+
+Skills should be assignable to individual agents.
+
+### Chat Layout
+
+The chatbox must be independently resizable and movable within the workspace.
+
+It should support:
+- Floating windows.
+- Docked layouts.
+- Minimized mode.
+- Expanded mode.
+- Adjustable width and height.
+
+---
+
+## 4. Terminal and Monitor
+
+The terminal and monitor are optional workspace panels.
+
+They must NOT permanently occupy screen space.
+
+Provide dedicated buttons or toggles to show and hide each panel.
+
+### Terminal
+
+When enabled, display a terminal window that can show:
+- Agent terminal activity.
+- Executed commands.
+- Command output.
+- Execution status.
+- Errors.
+- Execution history.
+
+### Monitor
+
+When enabled, display an activity monitor containing:
+- Active agents.
+- Current tasks.
+- Agent execution status.
+- Task progress.
+- Token usage.
+- Model information.
+- Execution time.
+- Tool usage.
+- Errors and warnings.
+
+### Dynamic Workspace Resizing
+
+This is a critical requirement.
+
+When the terminal and monitor are hidden:
+- The chatbox and office map must automatically expand to utilize the available screen resolution.
+- No unnecessary empty space should remain.
+- The office map should occupy the additional available area.
+- The chatbox should resize proportionally while maintaining usability.
+
+When either panel is enabled again:
+- Recalculate the layout.
+- Adjust the remaining workspace accordingly.
+
+All panels should support resizing through draggable boundaries.
+
+Persist the user's preferred panel arrangement.
+
+---
+
+## 5. Window Management System
+
+Implement a desktop-like window management system.
+
+Requirements:
+- Movable windows.
+- Resizable windows.
+- Minimize and maximize.
+- Restore previous window size.
+- Docking and undocking.
+- Adjustable panel boundaries.
+- Remember window positions.
+- Remember hidden and visible panels.
+- Support fullscreen mode.
+
+Users should be able to customize their workspace instead of being forced into one fixed layout.
+
+Consider providing predefined workspace layouts:
+- Focus Mode.
+- Agency Mode.
+- Developer Mode.
+- Monitoring Mode.
+- Custom Layout.
+
+---
+
+## 6. Settings
+
+Create a dedicated Settings page with two main categories:
+
+### A. General Settings
+
+**Profile / My Account**
+- Username.
+- Email.
+- Account information.
+- Profile picture.
+- Email preferences.
+- Expert Memory management.
+
+**Preferences**
+- Default behavior.
+- Language.
+- Time and date format.
+- Notifications.
+- Default workspace.
+- Startup behavior.
+
+**Security and Access**
+- Authentication settings.
+- Session management.
+- API key security.
+- Access control.
+- Permission management.
+
+**Privacy**
+- Conversation history.
+- Data retention.
+- Agent memory.
+- Personal data management.
+- Privacy controls.
+
+### B. Application Settings
+
+**General**
+- Application behavior.
+- Startup configuration.
+- Background processes.
+- Workspace defaults.
+
+**Appearance**
+- Light / Dark / System theme.
+- Accent colors.
+- Custom color schemes.
+- Interface density.
+- Animations.
+- Font selection.
+- UI scaling.
+- Office environment customization.
+
+**Local Coding**
+- Workspace directory.
+- Default coding environment.
+- Runtime configuration.
+- Local project access.
+- Code execution settings.
+
+**Voice Dictation**
+- Microphone selection.
+- Speech-to-text provider.
+- Language selection.
+- Voice input preferences.
+
+**Shortcuts**
+- Keyboard shortcut management.
+- Custom shortcut assignments.
+
+**Permissions**
+- Agent permissions.
+- Tool permissions.
+- File access permissions.
+- Terminal access.
+- Browser access.
+
+**Debug**
+- Application logs.
+- Agent logs.
+- Error reporting.
+- Developer diagnostics.
+
+**Browser**
+- Browser configuration.
+- Browser automation settings.
+- Browser permissions.
+- Default browser behavior.
+
+**Terminal**
+- Default shell.
+- Terminal appearance.
+- Execution environment.
+- Working directory.
+- Command permissions.
+
+**Git**
+- Git configuration.
+- Default repositories.
+- Branch management preferences.
+- Commit identity.
+- Version control integration.
+
+**Files**
+- Default file directories.
+- File access settings.
+- Upload preferences.
+- Supported file types.
+- File management.
+
+---
+
+## 7. AI Providers (BYOK)
+
+Implement a dedicated Providers section for configuring AI model providers.
+
+The application must support Bring Your Own Key (BYOK).
+
+### OpenAI-Compatible Providers
+
+Allow users to configure:
+- Provider name.
+- API base URL.
+- API key.
+- Model identifier.
+- Custom headers, if supported.
+- Connection status.
+
+Support OpenAI-compatible APIs, including custom endpoints.
+
+### Anthropic-Compatible Providers
+
+Allow users to configure:
+- API endpoint.
+- API key.
+- Model identifier.
+- Required API headers and version configuration.
+- Connection status.
+
+### Provider Management
+
+Requirements:
+- Add providers.
+- Edit providers.
+- Delete providers.
+- Test API connections.
+- Fetch available models when supported.
+- Manually enter model identifiers.
+- Set default models.
+- Assign different models to different agents.
+- Display provider connection status.
+- Securely store API keys.
+
+Do not assume that every provider implements the same API capabilities. Handle compatibility differences appropriately.
+
+---
+
+## 8. Visual Design Direction
+
+The application should have a premium, immersive, modern desktop aesthetic.
+
+Design direction:
+- Dark-first interface.
+- Sophisticated neutral backgrounds.
+- Subtle accent colors.
+- Smooth animations.
+- Soft shadows.
+- Layered surfaces.
+- Carefully designed typography.
+- Minimal visual clutter.
+- High-quality icons.
+- Consistent spacing.
+
+The virtual office should have a distinct visual identity rather than looking like another settings dashboard.
+
+Use subtle animations to make the environment feel alive:
+- Agents walking between locations.
+- Agents working at HQ.
+- Status transitions.
+- Panel transitions.
+- Chat message animations.
+- Loading states.
+
+Avoid excessive glow effects, unnecessary gradients, and excessive rounded cards.
+
+The application should look like a polished, production-quality desktop application rather than a generic AI-generated website.
+
+---
+
+## 9. Functional Requirements
+
+Do not build a static visual mockup.
+
+All major UI interactions should work.
+
+Implement:
+- Working chat interface.
+- Functional agent selection.
+- Functional `@` autocomplete.
+- Functional `/` autocomplete.
+- Interactive office map.
+- Agent selection and editor.
+- Agent movement and status animations.
+- Resizable workspace panels.
+- Terminal visibility toggle.
+- Monitor visibility toggle.
+- Dynamic workspace resizing.
+- Functional settings navigation.
+- Provider configuration interface.
+- Persistent user preferences.
+
+Use realistic sample agents and sample conversations during development.
+
+Clearly distinguish simulated functionality from real integrations. Do not pretend an agent has executed a command, called a tool, or completed a task if it has not.
+
+---
+
+## 10. Technical and Architecture Considerations
+
+Build the application using a modular architecture.
+
+Separate the application into components such as:
+- Main Workspace.
+- Office Environment.
+- Agent System.
+- Agent Editor.
+- Chat Interface.
+- Mention Autocomplete.
+- Skills Autocomplete.
+- Terminal.
+- Activity Monitor.
+- Window Manager.
+- Settings.
+- Provider Manager.
+
+Keep agent configuration, workspace state, chat state, and provider configuration separate.
+
+Use reusable components and a consistent design system.
+
+Make the application responsive to different screen resolutions, while prioritizing desktop usage.
+
+Ensure that the architecture can eventually support:
+- Real AI model connections.
+- Multiple concurrent agents.
+- Tool execution.
+- Agent memory.
+- File operations.
+- Browser automation.
+- Local terminal execution.
+- Git integration.
+
+---
+
+## 11. Final Objective
+
+The final result should feel like operating a real AI agency.
+
+The user should be able to open the application, see all agents at their individual homes, call them through the chatbox, watch them travel to HQ, monitor their activity, and interact with their responses.
+
+The entire workspace should be customizable, immersive, and functional.
+
+**Priority order:**
+1. Core workspace layout.
+2. Interactive virtual office and agent movement.
+3. Chat interface and agent mentions.
+4. Resizable and hideable panels.
+5. Agent editor.
+6. Settings and customization.
+7. AI provider management.
+8. Advanced integrations.
+
+Focus on excellent UI/UX, functional interactions, and a coherent architecture. Avoid implementing decorative features at the expense of core functionality.

@@ -1,0 +1,1038 @@
+<!-- ==================== BUILD STATUS (verified 2025-12-07 against agency-city v0.2.0) ====================
+This file (v1.2) COMBINES the original prompt v1.0 (application spec, sections 1-11) and
+prompt v1.1 (planned technology stack, sections 12-18). It is the single source of truth for
+what the app should be. prompt v1.0.txt and prompt v1.1.txt remain on disk as history.
+
+IMPLEMENTED as specified (agency-city v0.2.0): office map with agent homes + HQ travel
+animation, @ mentions, / command menu, ! terminal passthrough, file uploads, workbench
+(terminal/browser/files/git), resizable panels, 9-step onboarding wizard, Loops (recurring
+agent work), localhost-only server, path-escape protection, zero-API-token local replies.
+
+DIVERGED from section 1-11 spec: "Monitor" panel became the USAGE panel; floating window
+manager became a dock/tab workbench; full Settings page became Crew > Settings; no AI
+provider calls (replies composed locally from agent .md definitions, provider: "simulation").
+
+PLANNED, NOT BUILT (sections 12-18 and onboarding.txt stages 3-5): SQLite + SQLx, Reqwest,
+tracing, utoipa, keyring/secrecy, validator, git2, chromiumoxide, BYOK providers, free-model
+discovery. Verified: Cargo.toml has only axum 0.8 (ws), tokio, serde, serde_json, walkdir;
+persistence is plain JSON files in agency-city/data/ (config.json, loops.json, usage.json).
+Terminal/git/browser features call installed CLI binaries, not git2/chromiumoxide.
+=========================================================================================== -->
+
+# Build an Immersive AI Agent Agency Workspace
+
+## 1. Project Overview
+
+Design and build a highly immersive, customizable AI Agent Agency interface.
+
+The application should feel like a combination of:
+- A virtual office simulation.
+- A multi-agent AI workspace.
+- A professional desktop productivity environment.
+- A ChatGPT / Claude-style conversational interface.
+
+The central concept is that users manage an agency of AI agents. Each agent has its own home, identity, skills, and responsibilities.
+
+Agents initially remain inside their individual homes. When a user calls an agent through the chatbox using `@AgentName`, that agent should leave its home and travel to the central headquarters (HQ), visually representing that it has been assigned a task.
+
+The interface should prioritize immersion, usability, customization, and functionality.
+
+Do not make this look like a conventional SaaS dashboard. It should feel like an interactive digital environment.
+
+---
+
+## 2. Main Workspace Layout
+
+The main workspace consists of four primary areas:
+
+1. **Office Map / Virtual Environment**
+2. **AI Chatbox**
+3. **Terminal (Optional)**
+4. **Monitor / Activity Panel (Optional)**
+
+The layout must be flexible and resizable.
+
+### Office Map
+
+The office map is the visual centerpiece of the application.
+
+Requirements:
+- Display a virtual office environment with individual agent homes.
+- Every agent has a designated home or workspace.
+- Display a central HQ where agents gather when assigned tasks.
+- Agents should have recognizable visual representations, such as animated characters, avatars, or small 2D sprites.
+- Agents initially remain at their respective homes.
+- When called through the chatbox, the corresponding agent should animate and travel from its home to the HQ.
+- Agents should visibly indicate their current status:
+  - Idle
+  - Traveling
+  - Working
+  - Completed
+  - Error
+- Multiple agents should be able to occupy the HQ simultaneously.
+- Agents should return home when they have completed their assigned tasks, unless configured otherwise.
+- Clicking an agent should open its Agent Editor.
+
+The office should support customization, including:
+- Office layouts.
+- Furniture and decorations.
+- Agent homes and positions.
+- HQ appearance.
+- Environment themes.
+- Zooming and panning.
+- Adjustable map dimensions.
+
+The environment should be visually rich but not interfere with productivity.
+
+### Agent Interaction
+
+Agents must have individual identities and configurations.
+
+When clicking an agent, open an Agent Editor containing:
+
+- Agent name.
+- Avatar.
+- Description.
+- Role.
+- Personality / system instructions.
+- Assigned model.
+- Available skills.
+- Connected tools.
+- Permissions.
+- Current status.
+- Task history.
+
+The Agent Editor should only appear when an agent is clicked. It should remain hidden otherwise.
+
+Do not permanently occupy workspace space with the editor. Prefer a floating panel, side drawer, or contextual window.
+
+---
+
+## 3. Chatbox
+
+The chatbox is the primary interaction method.
+
+Its functionality and overall experience should resemble ChatGPT and Claude.
+
+### Chat Interface
+
+Include:
+- Conversation history.
+- Message input.
+- Send button.
+- Stop generation button.
+- Markdown rendering.
+- Code syntax highlighting.
+- Code block copying.
+- File attachments.
+- Image attachments.
+- Streaming responses.
+- Message timestamps.
+- Conversation management.
+- New conversation button.
+
+The interface should support both normal conversations and agent-directed tasks.
+
+### Agent Mentions
+
+When the user types `@`, display an autocomplete popup containing the available agents.
+
+Example:
+
+`@Researcher`
+`@Developer`
+`@Designer`
+`@Analyst`
+
+Requirements:
+- Show agent avatars and names.
+- Display a short description of each agent.
+- Allow keyboard navigation.
+- Filter agents dynamically as the user types.
+- Allow selecting multiple agents.
+- Support Enter to confirm a selection and Escape to close the popup.
+
+Once an agent is selected and the message is submitted:
+1. Identify the requested agent.
+2. Assign the task to that agent.
+3. Trigger its traveling animation from its home to HQ.
+4. Update its status to Working.
+5. Display its task activity in the interface.
+6. Stream its response into the chatbox.
+7. Update its status when the task finishes.
+
+### Skills Autocomplete
+
+When the user types `/`, display a skills autocomplete popup.
+
+Example:
+
+`/web-search`
+`/coding`
+`/file-analysis`
+`/research`
+`/terminal`
+`/browser`
+
+Requirements:
+- Show available skills.
+- Display skill descriptions.
+- Allow searching and filtering.
+- Support keyboard navigation.
+- Allow multiple skills to be used where appropriate.
+
+Skills should be assignable to individual agents.
+
+### Chat Layout
+
+The chatbox must be independently resizable and movable within the workspace.
+
+It should support:
+- Floating windows.
+- Docked layouts.
+- Minimized mode.
+- Expanded mode.
+- Adjustable width and height.
+
+---
+
+## 4. Terminal and Monitor
+
+The terminal and monitor are optional workspace panels.
+
+They must NOT permanently occupy screen space.
+
+Provide dedicated buttons or toggles to show and hide each panel.
+
+### Terminal
+
+When enabled, display a terminal window that can show:
+- Agent terminal activity.
+- Executed commands.
+- Command output.
+- Execution status.
+- Errors.
+- Execution history.
+
+### Monitor
+
+When enabled, display an activity monitor containing:
+- Active agents.
+- Current tasks.
+- Agent execution status.
+- Task progress.
+- Token usage.
+- Model information.
+- Execution time.
+- Tool usage.
+- Errors and warnings.
+
+### Dynamic Workspace Resizing
+
+This is a critical requirement.
+
+When the terminal and monitor are hidden:
+- The chatbox and office map must automatically expand to utilize the available screen resolution.
+- No unnecessary empty space should remain.
+- The office map should occupy the additional available area.
+- The chatbox should resize proportionally while maintaining usability.
+
+When either panel is enabled again:
+- Recalculate the layout.
+- Adjust the remaining workspace accordingly.
+
+All panels should support resizing through draggable boundaries.
+
+Persist the user's preferred panel arrangement.
+
+---
+
+## 5. Window Management System
+
+Implement a desktop-like window management system.
+
+Requirements:
+- Movable windows.
+- Resizable windows.
+- Minimize and maximize.
+- Restore previous window size.
+- Docking and undocking.
+- Adjustable panel boundaries.
+- Remember window positions.
+- Remember hidden and visible panels.
+- Support fullscreen mode.
+
+Users should be able to customize their workspace instead of being forced into one fixed layout.
+
+Consider providing predefined workspace layouts:
+- Focus Mode.
+- Agency Mode.
+- Developer Mode.
+- Monitoring Mode.
+- Custom Layout.
+
+---
+
+## 6. Settings
+
+Create a dedicated Settings page with two main categories:
+
+### A. General Settings
+
+**Profile / My Account**
+- Username.
+- Email.
+- Account information.
+- Profile picture.
+- Email preferences.
+- Expert Memory management.
+
+**Preferences**
+- Default behavior.
+- Language.
+- Time and date format.
+- Notifications.
+- Default workspace.
+- Startup behavior.
+
+**Security and Access**
+- Authentication settings.
+- Session management.
+- API key security.
+- Access control.
+- Permission management.
+
+**Privacy**
+- Conversation history.
+- Data retention.
+- Agent memory.
+- Personal data management.
+- Privacy controls.
+
+### B. Application Settings
+
+**General**
+- Application behavior.
+- Startup configuration.
+- Background processes.
+- Workspace defaults.
+
+**Appearance**
+- Light / Dark / System theme.
+- Accent colors.
+- Custom color schemes.
+- Interface density.
+- Animations.
+- Font selection.
+- UI scaling.
+- Office environment customization.
+
+**Local Coding**
+- Workspace directory.
+- Default coding environment.
+- Runtime configuration.
+- Local project access.
+- Code execution settings.
+
+**Voice Dictation**
+- Microphone selection.
+- Speech-to-text provider.
+- Language selection.
+- Voice input preferences.
+
+**Shortcuts**
+- Keyboard shortcut management.
+- Custom shortcut assignments.
+
+**Permissions**
+- Agent permissions.
+- Tool permissions.
+- File access permissions.
+- Terminal access.
+- Browser access.
+
+**Debug**
+- Application logs.
+- Agent logs.
+- Error reporting.
+- Developer diagnostics.
+
+**Browser**
+- Browser configuration.
+- Browser automation settings.
+- Browser permissions.
+- Default browser behavior.
+
+**Terminal**
+- Default shell.
+- Terminal appearance.
+- Execution environment.
+- Working directory.
+- Command permissions.
+
+**Git**
+- Git configuration.
+- Default repositories.
+- Branch management preferences.
+- Commit identity.
+- Version control integration.
+
+**Files**
+- Default file directories.
+- File access settings.
+- Upload preferences.
+- Supported file types.
+- File management.
+
+---
+
+## 7. AI Providers (BYOK)
+
+Implement a dedicated Providers section for configuring AI model providers.
+
+The application must support Bring Your Own Key (BYOK).
+
+### OpenAI-Compatible Providers
+
+Allow users to configure:
+- Provider name.
+- API base URL.
+- API key.
+- Model identifier.
+- Custom headers, if supported.
+- Connection status.
+
+Support OpenAI-compatible APIs, including custom endpoints.
+
+### Anthropic-Compatible Providers
+
+Allow users to configure:
+- API endpoint.
+- API key.
+- Model identifier.
+- Required API headers and version configuration.
+- Connection status.
+
+### Provider Management
+
+Requirements:
+- Add providers.
+- Edit providers.
+- Delete providers.
+- Test API connections.
+- Fetch available models when supported.
+- Manually enter model identifiers.
+- Set default models.
+- Assign different models to different agents.
+- Display provider connection status.
+- Securely store API keys.
+
+Do not assume that every provider implements the same API capabilities. Handle compatibility differences appropriately.
+
+---
+
+## 8. Visual Design Direction
+
+The application should have a premium, immersive, modern desktop aesthetic.
+
+Design direction:
+- Dark-first interface.
+- Sophisticated neutral backgrounds.
+- Subtle accent colors.
+- Smooth animations.
+- Soft shadows.
+- Layered surfaces.
+- Carefully designed typography.
+- Minimal visual clutter.
+- High-quality icons.
+- Consistent spacing.
+
+The virtual office should have a distinct visual identity rather than looking like another settings dashboard.
+
+Use subtle animations to make the environment feel alive:
+- Agents walking between locations.
+- Agents working at HQ.
+- Status transitions.
+- Panel transitions.
+- Chat message animations.
+- Loading states.
+
+Avoid excessive glow effects, unnecessary gradients, and excessive rounded cards.
+
+The application should look like a polished, production-quality desktop application rather than a generic AI-generated website.
+
+---
+
+## 9. Functional Requirements
+
+Do not build a static visual mockup.
+
+All major UI interactions should work.
+
+Implement:
+- Working chat interface.
+- Functional agent selection.
+- Functional `@` autocomplete.
+- Functional `/` autocomplete.
+- Interactive office map.
+- Agent selection and editor.
+- Agent movement and status animations.
+- Resizable workspace panels.
+- Terminal visibility toggle.
+- Monitor visibility toggle.
+- Dynamic workspace resizing.
+- Functional settings navigation.
+- Provider configuration interface.
+- Persistent user preferences.
+
+Use realistic sample agents and sample conversations during development.
+
+Clearly distinguish simulated functionality from real integrations. Do not pretend an agent has executed a command, called a tool, or completed a task if it has not.
+
+---
+
+## 10. Technical and Architecture Considerations
+
+Build the application using a modular architecture.
+
+Separate the application into components such as:
+- Main Workspace.
+- Office Environment.
+- Agent System.
+- Agent Editor.
+- Chat Interface.
+- Mention Autocomplete.
+- Skills Autocomplete.
+- Terminal.
+- Activity Monitor.
+- Window Manager.
+- Settings.
+- Provider Manager.
+
+Keep agent configuration, workspace state, chat state, and provider configuration separate.
+
+Use reusable components and a consistent design system.
+
+Make the application responsive to different screen resolutions, while prioritizing desktop usage.
+
+Ensure that the architecture can eventually support:
+- Real AI model connections.
+- Multiple concurrent agents.
+- Tool execution.
+- Agent memory.
+- File operations.
+- Browser automation.
+- Local terminal execution.
+- Git integration.
+
+---
+
+## 11. Final Objective
+
+The final result should feel like operating a real AI agency.
+
+The user should be able to open the application, see all agents at their individual homes, call them through the chatbox, watch them travel to HQ, monitor their activity, and interact with their responses.
+
+The entire workspace should be customizable, immersive, and functional.
+
+**Priority order:**
+1. Core workspace layout.
+2. Interactive virtual office and agent movement.
+3. Chat interface and agent mentions.
+4. Resizable and hideable panels.
+5. Agent editor.
+6. Settings and customization.
+7. AI provider management.
+8. Advanced integrations.
+
+Focus on excellent UI/UX, functional interactions, and a coherent architecture. Avoid implementing decorative features at the expense of core functionality.
+
+---
+
+# Part 2 - Recommended Technology Stack (from prompt v1.1)
+
+For your existing **Agency City** application, I recommend keeping the stack deliberately lightweight. You already have Rust, Axum 0.8, Tokio, and a dependency-free vanilla JavaScript frontend. There is no reason to introduce React, Node.js, or another frontend framework.
+
+However, your current stack is missing several important pieces, particularly database management, AI provider communication, streaming, API documentation, security, logging, and testing.
+
+Below is the stack I would use for a production-oriented Rust application while preserving your existing architecture.
+
+## **12. Recommended technology stack**
+
+| Layer                   | Recommended technology        | Purpose                                        |
+| ----------------------- | ----------------------------- | ---------------------------------------------- |
+| Primary language        | Rust                          | Entire backend                                 |
+| Web framework           | Axum 0.8                      | HTTP server and routing                        |
+| Async runtime           | Tokio                         | Concurrent operations and background tasks     |
+| HTTP engine             | Hyper                         | HTTP infrastructure used by Axum               |
+| Serialization           | Serde + serde_json            | JSON serialization and deserialization         |
+| Frontend                | HTML, CSS, vanilla JavaScript | Existing interface                             |
+| Frontend serving        | tower-http                    | Static file serving                            |
+| Database                | SQLite                        | Persistent application data                    |
+| Database access         | SQLx                          | Async database queries                         |
+| Database migrations     | SQLx Migrations               | Database schema versioning                     |
+| HTTP client             | Reqwest                       | External AI provider communication             |
+| AI streaming            | WebSockets                    | Stream AI responses to the frontend            |
+| Real-time communication | Axum WebSockets               | Agent activity and status updates              |
+| Event broadcasting      | Tokio Broadcast / MPSC        | Internal event distribution                    |
+| API documentation       | Utoipa + OpenAPI              | Automatically generated API documentation      |
+| Logging                 | Tracing + tracing-subscriber  | Structured application logging                 |
+| Configuration           | Figment or config             | Environment and configuration management       |
+| Environment variables   | dotenvy                       | Development environment configuration          |
+| Error handling          | thiserror + anyhow            | Typed errors and application error propagation |
+| API validation          | validator                     | Validate incoming requests                     |
+| Security                | secrecy + keyring             | Protect API keys and secrets                   |
+| Middleware              | tower + tower-http            | CORS, timeouts, request limits and tracing     |
+| File traversal          | Walkdir                       | Workspace file traversal                       |
+| File watching           | notify                        | Detect workspace file changes                  |
+| Terminal execution      | portable-pty                  | Cross-platform terminal sessions               |
+| Git integration         | git2                          | Git repository operations                      |
+| Browser automation      | chromiumoxide                 | Chromium automation through CDP                |
+| Testing                 | cargo test + axum-test        | Backend and API testing                        |
+| Mock API testing        | wiremock                      | Simulate external AI providers                 |
+
+## **13. Additional technology recommendations**
+
+These are the components I would prioritize for Agency City.
+
+### **A. Database — SQLite + SQLx**
+
+[Logo SQLite – Logos PNG](https://images.openai.com/static-rsc-4/DB8WVS6NrLCtUSYIc2zTPGzrMvrfjPYZpaPLLiELKaGa-8ig6i55NjodHWZqWiL__4SWevhxL3ba1kAF3Oq8brovMP1dXTdtm6k7QmtOMoYPoCrfB7byzg0w9qPHn11PT6I-8w3z6cczqMbyPlGjM0DKm0LT-4oa8zA_FnqDFow?purpose=inline)
+
+**SQLite + SQLx**
+
+Store application data locally without requiring a separate database server.
+
+Recommended for a locally hosted application.
+
+Use SQLite to store:
+
+- Agent configurations.
+- Agent personalities and instructions.
+- Conversation history.
+- Message history.
+- Provider configurations.
+- Workspace preferences.
+- Task history.
+- Usage statistics.
+- Application settings.
+
+SQLx provides asynchronous database access and compile-time query checking when configured appropriately.
+
+### **B. AI provider communication — Reqwest**
+
+[Rust网络请求神器reqwest介绍和使用，5分钟速学-CSDN博客](https://images.openai.com/static-rsc-4/ncLpoS-t6vsY9PgKAHw7pJZ0wMdwyVu49uYZ_eu-rUoQmeLOETnt25dO_-xQ_JErnRh-e6qp46Pa3q_quKZA1WnhGBSs8s6JFLe_Y3h7VpJW2Tvu0jmKUsxu9iGUR89k-Up19j8ZMpVnfBvPk7hoMbOHL_PuGN54eYoOaLyTQos?purpose=inline)
+
+**Reqwest**
+
+Communicates with external AI APIs.
+
+Keep all provider communication inside Rust.
+
+Support:
+
+- OpenAI-compatible endpoints.
+- Anthropic API.
+- Custom API base URLs.
+- Custom headers.
+- Model selection.
+- Connection testing.
+- Request cancellation.
+- Timeouts and retry policies.
+
+I recommend creating a common provider interface so individual agents can use different models without coupling agent logic to a particular provider.
+
+### **C. Streaming and real-time events**
+
+This is particularly important for your application.
+
+You have two different types of streaming:
+
+1. **AI response streaming:** Tokens or text chunks arriving from the AI provider.
+2. **Agent activity streaming:** Agent movement, task status, progress, errors and completion.
+
+I recommend using WebSockets for both.
+
+**Recommended event architecture**
+
+**AI Provider**
+
+OpenAI-compatible / Anthropic
+
+Reqwest streaming
+
+**Rust Agent Executor**
+
+Tokio asynchronous tasks
+
+**Event Broadcaster**
+
+Tokio broadcast / MPSC channels
+
+**Axum WebSocket**
+
+Real-time event delivery
+
+**Vanilla JavaScript Frontend**
+
+Render tokens, agent movement and statuses
+
+Example event types:
+
+```
+{
+  "type": "agent_status",
+  "agent_id": "researcher",
+  "status": "working"
+}
+```
+
+```
+{
+  "type": "agent_movement",
+  "agent_id": "researcher",
+  "destination": "hq"
+}
+```
+
+```
+{
+  "type": "chat_delta",
+  "conversation_id": "conversation_001",
+  "content": "Here is the research..."
+}
+```
+
+```
+{
+  "type": "task_completed",
+  "agent_id": "researcher",
+  "task_id": "task_001"
+}
+```
+
+**Important:** The frontend should receive events through one WebSocket connection and update the appropriate interface components. Do not create a separate connection for every agent.
+
+### **D. API documentation — Utoipa**
+
+[Swagger Logo PNG Vector (SVG) Free Download](https://images.openai.com/static-rsc-4/DZMUKSvrP0DxUSnLmIuFJy_oanGakoT1xYpFcjU_0p0hhZvGKh6oQXi3K_gtjtDcLqmkv8Rz1kgpG-MCvVGXB4SyxYmt-ebmmKnjCK6iwmLkrtaEX8jfyhiI_cA9-w0YaQHvII5MM3ACSbn4H_0S7VUQFBH_Cyzgv4xpMCIM-js?purpose=inline)
+
+**Utoipa + OpenAPI**
+
+Automatically generate API documentation from your Rust API definitions.
+
+I recommend this because your application will eventually have numerous endpoints.
+
+For example:
+
+```
+/api/agents
+/api/agents/{id}
+/api/agents/{id}/tasks
+/api/chat
+/api/providers
+/api/providers/test
+/api/settings
+/api/workspace
+/api/terminal
+/api/git
+```
+
+Documentation could be available at:
+
+```
+/api/docs
+/api/openapi.json
+```
+
+This also makes future integrations easier.
+
+### **E. Security — Secrecy + Keyring**
+
+API keys are one of the most important security considerations in your application.
+
+Recommended:
+
+- `secrecy`: Reduce accidental exposure of sensitive values.
+- `keyring`: Store API keys in the operating system's credential manager.
+- `tower-http`: Apply request limits, timeouts and appropriate middleware.
+- `validator`: Validate user-provided configuration and requests.
+
+Do not store unencrypted API keys in SQLite or localStorage.
+
+For a local application, bind to `127.0.0.1` by default. If you later allow LAN or remote access, introduce proper authentication and authorization.
+
+### **F. Terminal — portable-pty**
+
+Your agents will eventually need to execute commands.
+
+`portable-pty` is useful for implementing interactive terminal sessions across Windows, Linux and macOS.
+
+It can support:
+
+- Terminal output streaming.
+- Interactive shell sessions.
+- Multiple terminal sessions.
+- Process termination.
+- Command execution monitoring.
+
+Terminal execution must have explicit permissions, working-directory restrictions and process lifecycle management. Do not allow unrestricted agent-generated shell commands by default.
+
+### **G. Git — git2**
+
+Use `git2` for Git integration through Rust.
+
+Possible functionality:
+
+- Repository detection.
+- Branch information.
+- Commit history.
+- Working-tree status.
+- Diff inspection.
+- Creating commits.
+- Branch switching.
+
+You can still invoke the installed Git CLI for operations that are not conveniently supported through the library.
+
+## **14. Recommended Cargo dependencies**
+
+These are the Rust crates I would start with.
+
+| Crate                | Category                  | Priority          |
+| -------------------- | ------------------------- | ----------------- |
+| `axum`               | Web server                | Essential         |
+| `tokio`              | Async runtime             | Essential         |
+| `serde`              | Serialization             | Essential         |
+| `serde_json`         | JSON                      | Essential         |
+| `tower-http`         | Middleware / static files | Essential         |
+| `reqwest`            | HTTP / AI APIs            | Essential         |
+| `sqlx`               | Database                  | Essential         |
+| `tracing`            | Logging                   | Essential         |
+| `tracing-subscriber` | Logging configuration     | Essential         |
+| `thiserror`          | Error handling            | Essential         |
+| `anyhow`             | Error propagation         | Recommended       |
+| `tokio-util`         | Cancellation utilities    | Recommended       |
+| `futures-util`       | Async streams             | Recommended       |
+| `utoipa`             | API documentation         | Recommended       |
+| `validator`          | Request validation        | Recommended       |
+| `secrecy`            | Secret protection         | Recommended       |
+| `keyring`            | Credential storage        | Recommended       |
+| `walkdir`            | File traversal            | Already specified |
+| `portable-pty`       | Terminal                  | Recommended       |
+| `git2`               | Git integration           | Recommended       |
+| `notify`             | File watching             | Optional          |
+| `chromiumoxide`      | Browser automation        | Optional          |
+| `dotenvy`            | Environment variables     | Development       |
+| `axum-test`          | API testing               | Development       |
+| `wiremock`           | Mock external APIs        | Development       |
+
+You don't need to install everything immediately. Add dependencies when implementing the corresponding functionality.
+
+## **15. Suggested project structure**
+
+I would preserve your existing flat-module architecture rather than introduce unnecessary architectural layers.
+
+```
+agency-city/
+│
+├── Cargo.toml
+├── Cargo.lock
+├── .env
+├── .env.example
+├── .gitignore
+│
+├── src/
+│   ├── main.rs
+│   ├── config.rs
+│   ├── state.rs
+│   │
+│   ├── agents.rs
+│   ├── events.rs
+│   ├── loops.rs
+│   ├── sim.rs
+│   ├── workspace.rs
+│   ├── terminal.rs
+│   ├── browser.rs
+│   ├── personality.rs
+│   ├── usage.rs
+│   ├── git.rs
+│   │
+│   ├── providers.rs
+│   ├── database.rs
+│   ├── chat.rs
+│   ├── auth.rs
+│   ├── errors.rs
+│   └── api_docs.rs
+│
+├── migrations/
+│   └── 001_initial.sql
+│
+├── data/
+│   └── agency.db
+│
+├── static/
+│   ├── index.html
+│   ├── app.js
+│   ├── js/
+│   └── css/
+│
+└── tests/
+    ├── agents.rs
+    ├── providers.rs
+    └── api.rs
+```
+
+This is a proposed extension, not an instruction to reorganize existing working code unnecessarily.
+
+## **16. My implementation priorities**
+
+I would implement the technology in this order:
+
+| Priority | Component                       | Reason                      |
+| -------- | ------------------------------- | --------------------------- |
+| 1        | Axum + Tokio                    | Application foundation      |
+| 2        | Serde + errors                  | Reliable data handling      |
+| 3        | SQLite + SQLx                   | Persistent storage          |
+| 4        | Reqwest + providers             | Actual AI functionality     |
+| 5        | WebSockets + event broadcasting | Live agent activity         |
+| 6        | Agent task orchestration        | Multiple concurrent agents  |
+| 7        | Tracing + diagnostics           | Debugging                   |
+| 8        | Security + keyring              | Protect credentials         |
+| 9        | Utoipa + OpenAPI                | API documentation           |
+| 10       | Terminal + Git + browser        | Advanced agent capabilities |
+| 11       | Testing infrastructure          | Reliability                 |
+
+## **17. Important architectural decisions**
+
+There are three things I would be particularly strict about.
+
+**1. Separate agent execution from HTTP requests.**
+
+When a user calls `@Researcher`, Axum should create a task and immediately return an acknowledgement. Tokio manages the actual execution.
+
+The WebSocket broadcasts progress and results. A slow AI response should never hold an HTTP handler open.
+
+**2. Use WebSockets for frontend streaming, not SSE.**
+
+AI providers may themselves stream responses using HTTP SSE. That is fine internally: Reqwest consumes the provider's stream, and your Rust backend forwards the generated chunks through your existing WebSocket connection.
+
+This preserves your two-channel frontend architecture.
+
+**3. Keep the frontend dependency-free.**
+
+Do not introduce React, Vue, Angular, Vite, npm or another frontend build system.
+
+Continue using your existing HTML, CSS and vanilla JavaScript.
+
+## **18. Ready-to-paste addition to your original prompt**
+
+I recommend adding this after your existing technology stack section:
+
+### Additional Backend Technologies and Infrastructure
+
+The following technologies are recommended to complete the existing Rust + Axum architecture.
+
+**Database**
+
+- SQLite for persistent local storage.
+- SQLx for asynchronous database access.
+- SQLx migrations for schema management.
+
+**AI Provider Communication**
+
+- Reqwest for HTTP requests to AI providers.
+- Support OpenAI-compatible APIs and Anthropic APIs.
+- Support provider-specific streaming formats.
+- Keep provider implementations modular and independent.
+
+**Streaming and Real-Time Communication**
+
+- Axum WebSockets for frontend communication.
+- Tokio broadcast and MPSC channels for internal event distribution.
+- Futures-util for asynchronous stream processing.
+- AI response chunks must be forwarded through WebSockets.
+- Agent status, movement, progress, errors and completion events must also use WebSockets.
+- Do not introduce SSE, GraphQL or polling as alternative frontend communication channels.
+
+**API Documentation**
+
+- Utoipa for automatic OpenAPI documentation.
+- Expose generated API specifications through `/api/openapi.json`.
+- Provide an API documentation interface at `/api/docs`.
+
+**Logging and Diagnostics**
+
+- Tracing for structured application logging.
+- Tracing-subscriber for logging configuration.
+- Maintain useful application, agent, provider and terminal logs.
+
+**Configuration**
+
+- Figment or config for application configuration.
+- Dotenvy for development environment variables.
+- Support configurable host, port, database location and workspace directories.
+
+**Error Handling**
+
+- Thiserror for application-specific error types.
+- Anyhow for internal error propagation.
+- Return consistent API error responses and appropriate HTTP status codes.
+
+**Security**
+
+- Secrecy for handling sensitive values.
+- Keyring for operating-system credential storage.
+- Validator for validating incoming API requests.
+- Tower and tower-http for middleware, request limits, timeouts and security controls.
+- Never expose provider API keys to frontend JavaScript.
+
+**Agent Execution**
+
+- Tokio for asynchronous agent execution.
+- Tokio-util for cancellation and task lifecycle management.
+- Agents must execute independently of HTTP request handlers.
+- Support concurrent agent execution and task cancellation.
+
+**Terminal Integration**
+
+- Portable-pty for cross-platform interactive terminal sessions.
+- Provide process lifecycle management and permission controls.
+- Restrict terminal access according to agent permissions.
+
+**Git Integration**
+
+- Git2 for repository operations.
+- Support repository detection, branches, commits, status and diffs.
+
+**File Management**
+
+- Walkdir for workspace traversal.
+- Notify for optional filesystem change monitoring.
+
+**Browser Automation**
+
+- Chromiumoxide for optional Chromium automation through CDP.
+- Browser access must be controlled by agent permissions.
+
+**Testing**
+
+- Cargo test for Rust unit and integration tests.
+- Axum-test for API testing.
+- Wiremock for mocking external provider APIs.
+
+### Architectural Constraints
+
+1. Preserve the existing Rust + Axum 0.8 architecture.
+2. Preserve the existing HTML, CSS and vanilla JavaScript frontend.
+3. Do not introduce React, Node.js, Python backend services or frontend build systems.
+4. Keep the backend organized using the existing flat-module architecture.
+5. Do not introduce unnecessary frameworks or abstractions.
+6. Add dependencies only when their functionality is actually implemented.
+7. Prioritize functional integration over adding dependencies for the sake of having them.
+8. Keep all API credentials and sensitive operations inside the Rust backend.
+9. Maintain compatibility with Windows and Linux wherever possible.
+10. Extend the existing application in place rather than rewriting its architecture.
+
+**My final recommendation:** Rust + Axum + Tokio + SQLx + SQLite + Reqwest + WebSockets is the core stack. Everything else should support those components, not complicate them.
+
+You don't need a massive technology stack to build this application. You need a small, well-integrated one.
