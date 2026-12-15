@@ -3,8 +3,21 @@ use std::path::{Component, Path, PathBuf};
 
 /// Directories that are never interesting in the file tree.
 const SKIP_DIRS: &[&str] = &[
-    "node_modules", "target", "dist", "build", ".next", ".git", ".venv", "venv", "__pycache__",
-    ".cache", ".idea", ".vscode", "coverage", ".turbo", "out",
+    "node_modules",
+    "target",
+    "dist",
+    "build",
+    ".next",
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    ".cache",
+    ".idea",
+    ".vscode",
+    "coverage",
+    ".turbo",
+    "out",
 ];
 
 /// The folder that holds `static/` and `data/`.
@@ -38,7 +51,11 @@ pub fn project_root() -> PathBuf {
 /// Resolve the configured work site to an absolute path.
 pub fn resolve_root(workspace_path: &str) -> PathBuf {
     let trimmed = workspace_path.trim();
-    let p = PathBuf::from(if trimmed.is_empty() { "workspace" } else { trimmed });
+    let p = PathBuf::from(if trimmed.is_empty() {
+        "workspace"
+    } else {
+        trimmed
+    });
     let abs = if p.is_absolute() {
         p
     } else {
@@ -56,11 +73,13 @@ pub fn safe_join(root: &Path, rel: &str) -> Option<PathBuf> {
         return Some(root.to_path_buf());
     }
     let candidate = Path::new(&rel);
-    if candidate.is_absolute() || candidate.components().any(|c| match c {
-        Component::ParentDir => true,
-        Component::RootDir | Component::Prefix(_) => true,
-        _ => false,
-    }) {
+    if candidate.is_absolute()
+        || candidate.components().any(|c| match c {
+            Component::ParentDir => true,
+            Component::RootDir | Component::Prefix(_) => true,
+            _ => false,
+        })
+    {
         return None;
     }
     let out = root.join(candidate);
@@ -98,7 +117,9 @@ pub fn tree(root: &Path, rel: &str, max_depth: usize) -> Vec<FileNode> {
     let base = if base.is_dir() {
         base
     } else {
-        base.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| root.to_path_buf())
+        base.parent()
+            .map(|p| p.to_path_buf())
+            .unwrap_or_else(|| root.to_path_buf())
     };
     let mut out = Vec::new();
     walk(root, &base, "", 0, max_depth, &mut out);
@@ -110,7 +131,14 @@ pub fn tree(root: &Path, rel: &str, max_depth: usize) -> Vec<FileNode> {
     out
 }
 
-fn walk(root: &Path, dir: &Path, rel: &str, depth: usize, max_depth: usize, out: &mut Vec<FileNode>) {
+fn walk(
+    root: &Path,
+    dir: &Path,
+    rel: &str,
+    depth: usize,
+    max_depth: usize,
+    out: &mut Vec<FileNode>,
+) {
     if depth > max_depth || out.len() > 4000 {
         return;
     }
@@ -197,8 +225,16 @@ pub struct FolderValidation {
 /// readable, and is writable.
 pub fn validate_folder(raw: &str, create_if_missing: bool) -> Result<FolderValidation, String> {
     let trimmed = raw.trim();
-    let p = PathBuf::from(if trimmed.is_empty() { "workspace" } else { trimmed });
-    let abs = if p.is_absolute() { p } else { project_root().join(p) };
+    let p = PathBuf::from(if trimmed.is_empty() {
+        "workspace"
+    } else {
+        trimmed
+    });
+    let abs = if p.is_absolute() {
+        p
+    } else {
+        project_root().join(p)
+    };
 
     let mut created = false;
     if !abs.exists() {
@@ -280,12 +316,19 @@ pub fn list_dirs(raw: &str) -> Result<DirListing, String> {
             .unwrap_or_else(project_root)
     } else {
         let p = PathBuf::from(trimmed);
-        if p.is_absolute() { p } else { project_root().join(p) }
+        if p.is_absolute() {
+            p
+        } else {
+            project_root().join(p)
+        }
     };
     let current = if start.is_dir() {
         start
     } else {
-        start.parent().map(|p| p.to_path_buf()).unwrap_or_else(project_root)
+        start
+            .parent()
+            .map(|p| p.to_path_buf())
+            .unwrap_or_else(project_root)
     };
     let parent = current.parent().map(display_path);
     let mut dirs = Vec::new();

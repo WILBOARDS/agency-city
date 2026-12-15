@@ -332,7 +332,10 @@ pub async fn test_and_fetch_byok(provider: &mut ByokProvider) -> Result<Vec<Mode
             for (k, v) in &provider.custom_headers {
                 req = req.header(k.as_str(), v.as_str());
             }
-            let res = req.send().await.map_err(|e| format!("Request failed: {e}"))?;
+            let res = req
+                .send()
+                .await
+                .map_err(|e| format!("Request failed: {e}"))?;
             if res.status().is_success() {
                 let json: serde_json::Value = res.json().await.map_err(|e| e.to_string())?;
                 parse_model_list(&json)
@@ -360,7 +363,10 @@ pub async fn test_and_fetch_byok(provider: &mut ByokProvider) -> Result<Vec<Mode
                 for (k, v) in &provider.custom_headers {
                     probe = probe.header(k.as_str(), v.as_str());
                 }
-                let p_res = probe.send().await.map_err(|e| format!("Probe failed: {e}"))?;
+                let p_res = probe
+                    .send()
+                    .await
+                    .map_err(|e| format!("Probe failed: {e}"))?;
                 if !p_res.status().is_success() {
                     let status = p_res.status();
                     let body = p_res.text().await.unwrap_or_default();
@@ -379,7 +385,11 @@ pub async fn test_and_fetch_byok(provider: &mut ByokProvider) -> Result<Vec<Mode
         }
         "gemini" => {
             let url = format!("{base}/models?key={key}");
-            let res = client.get(&url).send().await.map_err(|e| format!("Request failed: {e}"))?;
+            let res = client
+                .get(&url)
+                .send()
+                .await
+                .map_err(|e| format!("Request failed: {e}"))?;
             if !res.status().is_success() {
                 let status = res.status();
                 let body = res.text().await.unwrap_or_default();
@@ -395,7 +405,10 @@ pub async fn test_and_fetch_byok(provider: &mut ByokProvider) -> Result<Vec<Mode
             for (k, v) in &provider.custom_headers {
                 req = req.header(k.as_str(), v.as_str());
             }
-            let res = req.send().await.map_err(|e| format!("Request failed: {e}"))?;
+            let res = req
+                .send()
+                .await
+                .map_err(|e| format!("Request failed: {e}"))?;
             if res.status().is_success() {
                 let json: serde_json::Value = res.json().await.map_err(|e| e.to_string())?;
                 parse_model_list(&json)
@@ -414,7 +427,10 @@ pub async fn test_and_fetch_byok(provider: &mut ByokProvider) -> Result<Vec<Mode
                 for (k, v) in &provider.custom_headers {
                     probe = probe.header(k.as_str(), v.as_str());
                 }
-                let p_res = probe.send().await.map_err(|e| format!("Probe failed: {e}"))?;
+                let p_res = probe
+                    .send()
+                    .await
+                    .map_err(|e| format!("Probe failed: {e}"))?;
                 if !p_res.status().is_success() {
                     let status = p_res.status();
                     let body = p_res.text().await.unwrap_or_default();
@@ -594,7 +610,11 @@ async fn probe_cli(bins: &[&str]) -> (bool, String, String) {
             }
         }
     }
-    (false, bins.first().copied().unwrap_or("").to_string(), String::new())
+    (
+        false,
+        bins.first().copied().unwrap_or("").to_string(),
+        String::new(),
+    )
 }
 
 fn has_local_auth_dir(rel_dirs: &[&str]) -> bool {
@@ -682,7 +702,10 @@ pub async fn probe_coding_agent(id: &str, rec: &mut CodingAgentRecord) -> Result
     } else if !rec.cli_authenticated {
         rec.api_verified = false;
         rec.last_error = if cli_installed {
-            format!("CLI detected, but no local auth session found. Run {} auth first.", spec.cli_bins.first().unwrap_or(&spec.id))
+            format!(
+                "CLI detected, but no local auth session found. Run {} auth first.",
+                spec.cli_bins.first().unwrap_or(&spec.id)
+            )
         } else {
             "Not connected — install CLI or enter credentials.".into()
         };
@@ -699,7 +722,10 @@ pub async fn list_coding_agent_views(cfg: &ProvidersConfig) -> Vec<CodingAgentVi
         let local_auth = has_local_auth_dir(spec.auth_dirs);
         let secret = get_coding_agent_secret(spec.id);
         let has_key = secret.is_some();
-        let key_hint = secret.as_deref().map(credentials::mask_hint).unwrap_or_default();
+        let key_hint = secret
+            .as_deref()
+            .map(credentials::mask_hint)
+            .unwrap_or_default();
         let api_verified = rec.is_some_and(|r| r.api_verified);
         let cli_authed = rec.is_some_and(|r| r.cli_authenticated) || (cli_installed && local_auth);
         let account_authenticated = api_verified || cli_authed;
@@ -776,7 +802,9 @@ fn is_zero_price(v: Option<&serde_json::Value>) -> bool {
     false
 }
 
-pub async fn discover_free_models(include_gemini_if_keyed: bool) -> (Vec<FreeModelInfo>, Vec<String>) {
+pub async fn discover_free_models(
+    include_gemini_if_keyed: bool,
+) -> (Vec<FreeModelInfo>, Vec<String>) {
     let mut models = Vec::new();
     let mut errors = Vec::new();
     let Ok(client) = http_client() else {
@@ -784,7 +812,11 @@ pub async fn discover_free_models(include_gemini_if_keyed: bool) -> (Vec<FreeMod
     };
 
     // 1. Kilo AI Gateway live catalog
-    match client.get("https://api.kilo.ai/api/gateway/models").send().await {
+    match client
+        .get("https://api.kilo.ai/api/gateway/models")
+        .send()
+        .await
+    {
         Ok(res) if res.status().is_success() => {
             if let Ok(json) = res.json::<serde_json::Value>().await {
                 if let Some(items) = json.get("data").and_then(|d| d.as_array()) {
@@ -1125,7 +1157,10 @@ pub fn build_system_prompt(
         ));
     }
     if !skills.is_empty() {
-        lines.push(format!("Attached skills for this task: {}", skills.join(", ")));
+        lines.push(format!(
+            "Attached skills for this task: {}",
+            skills.join(", ")
+        ));
     }
     if !attachments.is_empty() {
         let names: Vec<_> = attachments.iter().map(|a| a.name.as_str()).collect();
@@ -1160,7 +1195,15 @@ pub async fn run_live_shift(
         agent_id: agent_id.clone(),
     });
 
-    let result = stream_provider_reply(&tx, &route, &system_prompt, &user_message, &chat_id, &agent_id).await;
+    let result = stream_provider_reply(
+        &tx,
+        &route,
+        &system_prompt,
+        &user_message,
+        &chat_id,
+        &agent_id,
+    )
+    .await;
     let (chars, tokens) = match result {
         Ok(stats) => stats,
         Err(err) => {
@@ -1403,7 +1446,10 @@ pub async fn to_view(cfg: &ProvidersConfig) -> ProvidersView {
                 last_error: p.last_error.clone(),
                 models: p.models.clone(),
                 has_key: secret.is_some(),
-                key_hint: secret.as_deref().map(credentials::mask_hint).unwrap_or_default(),
+                key_hint: secret
+                    .as_deref()
+                    .map(credentials::mask_hint)
+                    .unwrap_or_default(),
             }
         })
         .collect();
@@ -1448,7 +1494,9 @@ mod tests {
         let mut agent_models = BTreeMap::new();
         agent_models.insert("agent-1".into(), paid.clone());
 
-        assert!(validate_settings_update(&cfg, true, &Some(paid.clone()), &BTreeMap::new()).is_err());
+        assert!(
+            validate_settings_update(&cfg, true, &Some(paid.clone()), &BTreeMap::new()).is_err()
+        );
         assert!(validate_settings_update(&cfg, true, &None, &agent_models).is_err());
 
         // Even if config had a paid model saved before toggling free_only, resolve_route refuses it

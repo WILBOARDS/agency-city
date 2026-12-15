@@ -32,9 +32,26 @@ pub struct Profile {
 
 /// Trait chips offered in the personality editor.
 pub const TRAITS: &[&str] = &[
-    "precise", "pragmatic", "playful", "diplomatic", "bold", "analytical", "creative", "patient",
-    "rigorous", "warm", "blunt", "curious", "strategic", "meticulous", "calm", "energetic",
-    "skeptical", "collaborative", "decisive", "empathetic",
+    "precise",
+    "pragmatic",
+    "playful",
+    "diplomatic",
+    "bold",
+    "analytical",
+    "creative",
+    "patient",
+    "rigorous",
+    "warm",
+    "blunt",
+    "curious",
+    "strategic",
+    "meticulous",
+    "calm",
+    "energetic",
+    "skeptical",
+    "collaborative",
+    "decisive",
+    "empathetic",
 ];
 
 pub const ARCHETYPES: &[&str] = &[

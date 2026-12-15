@@ -97,7 +97,9 @@ fn parse_frontmatter(raw: &str) -> (HashMap<String, String>, String) {
     let block = &rest[..end];
     let body = rest[end + 4..].trim_start_matches(['-', '\n']).to_string();
     for line in block.lines() {
-        let Some((key, value)) = line.split_once(':') else { continue };
+        let Some((key, value)) = line.split_once(':') else {
+            continue;
+        };
         map.insert(key.trim().to_string(), value.trim().to_string());
     }
     (map, body)
@@ -106,7 +108,10 @@ fn parse_frontmatter(raw: &str) -> (HashMap<String, String>, String) {
 fn sanitize_header(line: &str) -> Option<String> {
     let cleaned: String = line
         .chars()
-        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '&' | '-' | ',' | '.' | ':' | '(' | ')' | '/'))
+        .filter(|c| {
+            c.is_ascii_alphanumeric()
+                || matches!(c, ' ' | '&' | '-' | ',' | '.' | ':' | '(' | ')' | '/')
+        })
         .collect();
     let cleaned = cleaned.trim();
     if cleaned.len() < 4 {
@@ -117,9 +122,7 @@ fn sanitize_header(line: &str) -> Option<String> {
 
 fn clean_bullet(line: &str) -> Option<String> {
     let t = line.trim();
-    let stripped = t
-        .strip_prefix("- ")
-        .or_else(|| t.strip_prefix("* "))?;
+    let stripped = t.strip_prefix("- ").or_else(|| t.strip_prefix("* "))?;
     let stripped = stripped.replace("**", "").trim().to_string();
     if stripped.len() < 4 {
         return None;
@@ -154,7 +157,11 @@ fn extract_body_metadata(
     let mut skills = split_csv_field(fm.get("skills"));
     let mut tools = split_csv_field(fm.get("tools"));
     let mut capabilities = split_csv_field(fm.get("capabilities"));
-    let mut default_title = fm.get("role").or_else(|| fm.get("title")).cloned().unwrap_or_default();
+    let mut default_title = fm
+        .get("role")
+        .or_else(|| fm.get("title"))
+        .cloned()
+        .unwrap_or_default();
     let mut default_traits = Vec::new();
 
     let mut section = "";
@@ -166,7 +173,10 @@ fn extract_body_metadata(
                 section = "identity";
             } else if low.contains("mission") || low.contains("responsib") || low.contains("core") {
                 section = "mission";
-            } else if low.contains("deliverable") || low.contains("capabilit") || low.contains("workflow") {
+            } else if low.contains("deliverable")
+                || low.contains("capabilit")
+                || low.contains("workflow")
+            {
                 section = "capabilities";
             } else if low.contains("tool") {
                 section = "tools";
@@ -332,7 +342,11 @@ pub fn find<'a>(catalog: &'a [AgentDef], id: &str) -> Option<&'a AgentDef> {
 
 /// Dynamically recommend agents from the scanned catalog using the user's
 /// company name and description. Never hardcodes agent IDs.
-pub fn recommend(catalog: &[AgentDef], company_name: &str, description: &str) -> Vec<Recommendation> {
+pub fn recommend(
+    catalog: &[AgentDef],
+    company_name: &str,
+    description: &str,
+) -> Vec<Recommendation> {
     let input = format!("{company_name} {description}").to_lowercase();
     let stop: HashSet<&str> = [
         "the", "and", "for", "with", "that", "this", "from", "our", "your", "company", "agency",
@@ -355,28 +369,110 @@ pub fn recommend(catalog: &[AgentDef], company_name: &str, description: &str) ->
     // Domain synonym expansions to map natural company descriptions to catalog skills.
     let expansions: &[(&[&str], &[&str])] = &[
         (
-            &["youtube", "video", "creator", "content", "tiktok", "reels", "podcast", "media"],
-            &["video", "short", "social", "content", "script", "copy", "marketing", "design"],
+            &[
+                "youtube", "video", "creator", "content", "tiktok", "reels", "podcast", "media",
+            ],
+            &[
+                "video",
+                "short",
+                "social",
+                "content",
+                "script",
+                "copy",
+                "marketing",
+                "design",
+            ],
         ),
         (
-            &["software", "saas", "app", "web", "product", "engineering", "code", "platform"],
-            &["frontend", "backend", "engineer", "developer", "architect", "review", "test", "devops"],
+            &[
+                "software",
+                "saas",
+                "app",
+                "web",
+                "product",
+                "engineering",
+                "code",
+                "platform",
+            ],
+            &[
+                "frontend",
+                "backend",
+                "engineer",
+                "developer",
+                "architect",
+                "review",
+                "test",
+                "devops",
+            ],
         ),
         (
-            &["marketing", "seo", "growth", "ads", "brand", "campaign", "social"],
-            &["marketing", "seo", "copy", "social", "growth", "outbound", "trend"],
+            &[
+                "marketing",
+                "seo",
+                "growth",
+                "ads",
+                "brand",
+                "campaign",
+                "social",
+            ],
+            &[
+                "marketing",
+                "seo",
+                "copy",
+                "social",
+                "growth",
+                "outbound",
+                "trend",
+            ],
         ),
         (
-            &["finance", "accounting", "tax", "invest", "bookkeeping", "cfo", "fintech"],
-            &["finance", "financial", "bookkeep", "tax", "cfo", "analyst", "strategy"],
+            &[
+                "finance",
+                "accounting",
+                "tax",
+                "invest",
+                "bookkeeping",
+                "cfo",
+                "fintech",
+            ],
+            &[
+                "finance",
+                "financial",
+                "bookkeep",
+                "tax",
+                "cfo",
+                "analyst",
+                "strategy",
+            ],
         ),
         (
-            &["security", "cyber", "audit", "pentest", "compliance", "infosec"],
-            &["security", "appsec", "penetration", "compliance", "incident", "architect"],
+            &[
+                "security",
+                "cyber",
+                "audit",
+                "pentest",
+                "compliance",
+                "infosec",
+            ],
+            &[
+                "security",
+                "appsec",
+                "penetration",
+                "compliance",
+                "incident",
+                "architect",
+            ],
         ),
         (
             &["data", "analytics", "ml", "ai", "pipeline", "machine"],
-            &["data", "ai", "analytics", "statistic", "visualization", "research"],
+            &[
+                "data",
+                "ai",
+                "analytics",
+                "statistic",
+                "visualization",
+                "research",
+            ],
         ),
         (
             &["game", "gaming", "unity", "unreal", "godot", "3d"],
@@ -477,9 +573,24 @@ mod tests {
     #[test]
     fn recommend_only_returns_catalog_agents_matching_description() {
         let catalog = vec![
-            sample_agent("dev-fe", "Frontend Developer", "Builds React and web apps", "Engineering"),
-            sample_agent("mkt-yt", "YouTube Optimizer", "Video automation and channel growth", "Marketing"),
-            sample_agent("fin-tax", "Tax Strategist", "Corporate tax compliance", "Finance"),
+            sample_agent(
+                "dev-fe",
+                "Frontend Developer",
+                "Builds React and web apps",
+                "Engineering",
+            ),
+            sample_agent(
+                "mkt-yt",
+                "YouTube Optimizer",
+                "Video automation and channel growth",
+                "Marketing",
+            ),
+            sample_agent(
+                "fin-tax",
+                "Tax Strategist",
+                "Corporate tax compliance",
+                "Finance",
+            ),
         ];
         let recs = recommend(
             &catalog,

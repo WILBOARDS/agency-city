@@ -55,7 +55,10 @@ pub fn select_agents(message: &str, cfg: &Config) -> Vec<String> {
         .map(|w| w.to_lowercase())
         .collect();
     if msg_words.is_empty() {
-        return agents.first().map(|a| vec![a.id.clone()]).unwrap_or_default();
+        return agents
+            .first()
+            .map(|a| vec![a.id.clone()])
+            .unwrap_or_default();
     }
 
     let mut best: Option<(&ConfigAgent, usize)> = None;
@@ -72,7 +75,10 @@ pub fn select_agents(message: &str, cfg: &Config) -> Vec<String> {
     }
     match best {
         Some((a, _)) => vec![a.id.clone()],
-        None => agents.first().map(|a| vec![a.id.clone()]).unwrap_or_default(),
+        None => agents
+            .first()
+            .map(|a| vec![a.id.clone()])
+            .unwrap_or_default(),
     }
 }
 
@@ -112,7 +118,11 @@ pub fn build_reply(
     } else {
         p.title.clone()
     };
-    let verbosity = if p.verbosity.is_empty() { "normal" } else { &p.verbosity };
+    let verbosity = if p.verbosity.is_empty() {
+        "normal"
+    } else {
+        &p.verbosity
+    };
     let plan_count = match verbosity {
         "brief" => 1,
         "detailed" => 5,
@@ -123,21 +133,32 @@ pub fn build_reply(
         match p.tone.as_str() {
             "blunt" => format!("{}. — {name}, {title}.", cfg.user_name),
             "formal" => format!("Good day, {}. This is {name}, {title}.", cfg.user_name),
-            _ => format!("Hi {}! — {name}, {title}, at {}.", cfg.user_name, cfg.company_name),
+            _ => format!(
+                "Hi {}! — {name}, {title}, at {}.",
+                cfg.user_name, cfg.company_name
+            ),
         }
     } else {
-        p.greeting.replace("{user}", &cfg.user_name).replace("{name}", name)
+        p.greeting
+            .replace("{user}", &cfg.user_name)
+            .replace("{name}", name)
     };
 
     let mut plan = String::new();
     if !agent.headers.is_empty() {
-        plan.push_str("
+        plan.push_str(
+            "
 
 Here's how I'll run it:
-");
+",
+        );
         for (i, h) in agent.headers.iter().take(plan_count).enumerate() {
-            plan.push_str(&format!("  {}. {}
-", i + 1, h));
+            plan.push_str(&format!(
+                "  {}. {}
+",
+                i + 1,
+                h
+            ));
         }
     }
 
@@ -147,9 +168,12 @@ Here's how I'll run it:
             .iter()
             .map(|a| format!("{} ({})", a.name, human_size(a.size)))
             .collect();
-        context.push_str(&format!("
+        context.push_str(&format!(
+            "
 
-I've opened {} for you.", list.join(", ")));
+I've opened {} for you.",
+            list.join(", ")
+        ));
         if let Some(first) = attachments.first() {
             if first.kind == "text" {
                 context.push_str(" It's in the work site and I've read it.");
@@ -171,9 +195,12 @@ Loaded {} for this one.",
         ));
     }
     if !p.traits.is_empty() {
-        context.push_str(&format!("
+        context.push_str(&format!(
+            "
 
-Approach: {}.", p.traits.join(", ")));
+Approach: {}.",
+            p.traits.join(", ")
+        ));
     }
 
     let vibe = if agent.vibe.is_empty() {
@@ -184,15 +211,20 @@ Approach: {}.", p.traits.join(", ")));
 
     let signoff = if p.catchphrase.is_empty() {
         match p.tone.as_str() {
-            "playful" => format!("
+            "playful" => format!(
+                "
 
-That's the plan. ✨ {name} out."),
-            "encouraging" => format!("
+That's the plan. ✨ {name} out."
+            ),
+            "encouraging" => format!(
+                "
 
-We've got this — I'll report back shortly."),
+We've got this — I'll report back shortly."
+            ),
             "formal" => "
 
-I will report back with the first results.".to_string(),
+I will report back with the first results."
+                .to_string(),
             _ => format!(
                 "
 
@@ -201,9 +233,12 @@ I will report back with the first results.".to_string(),
             ),
         }
     } else {
-        format!("
+        format!(
+            "
 
-{}", p.catchphrase)
+{}",
+            p.catchphrase
+        )
     };
 
     let clocked_raw = match p.tone.as_str() {
@@ -214,8 +249,7 @@ I will report back with the first results.".to_string(),
     // one; the built-in greeting ends in a comma and keeps the lower case.
     let clocked = {
         let tail = opening.trim_end();
-        let starts_new_sentence =
-            tail.ends_with('.') || tail.ends_with('!') || tail.ends_with('?');
+        let starts_new_sentence = tail.ends_with('.') || tail.ends_with('!') || tail.ends_with('?');
         if starts_new_sentence {
             let mut t = clocked_raw.clone();
             if let Some(first) = t.get_mut(0..1) {

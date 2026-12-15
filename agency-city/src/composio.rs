@@ -103,7 +103,11 @@ pub async fn verify_and_fetch(data_dir: &Path, api_key: &str) -> Result<Composio
                 .unwrap_or("toolkit")
                 .to_string();
             items.push(ComposioToolItem {
-                slug: if slug.is_empty() { name.to_lowercase() } else { slug },
+                slug: if slug.is_empty() {
+                    name.to_lowercase()
+                } else {
+                    slug
+                },
                 name,
                 kind: "toolkit".into(),
                 description,

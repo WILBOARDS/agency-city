@@ -3,7 +3,11 @@ use serde::Serialize;
 
 /// Live events pushed to every connected browser over /ws.
 #[derive(Clone, Serialize)]
-#[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "type",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
 pub enum Event {
     /// "walking" | "working" | "walkingHome" | "home"
     AgentState {
