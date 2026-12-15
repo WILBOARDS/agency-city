@@ -260,6 +260,17 @@ struct SettingsReq {
     git_path: Option<String>,
     #[serde(default)]
     skills_path: Option<String>,
+    // Everything onboarding configured is editable here too.
+    #[serde(default)]
+    company_name: Option<String>,
+    #[serde(default)]
+    user_name: Option<String>,
+    #[serde(default)]
+    purpose: Option<String>,
+    #[serde(default)]
+    agents: Option<Vec<OnboardingAgent>>,
+    #[serde(default)]
+    extensions: Option<Vec<config::Extension>>,
 }
 
 async fn api_settings(State(st): State<AppState>, Json(req): Json<SettingsReq>) -> Response {
@@ -279,6 +290,42 @@ async fn api_settings(State(st): State<AppState>, Json(req): Json<SettingsReq>) 
     }
     if let Some(p) = req.skills_path {
         cfg.skills_path = p.trim().to_string();
+    }
+    if let Some(n) = req.company_name {
+        let n = n.trim().to_string();
+        if n.is_empty() {
+            return (StatusCode::BAD_REQUEST, "Company name cannot be empty.").into_response();
+        }
+        cfg.company_name = n;
+    }
+    if let Some(n) = req.user_name {
+        let n = n.trim().to_string();
+        if n.is_empty() {
+            return (StatusCode::BAD_REQUEST, "Preferred name cannot be empty.").into_response();
+        }
+        cfg.user_name = n;
+    }
+    if let Some(p) = req.purpose {
+        cfg.purpose = p.trim().to_string();
+    }
+    if let Some(exts) = req.extensions {
+        cfg.extensions = exts
+            .into_iter()
+            .filter(|e| !e.name.trim().is_empty())
+            .collect();
+    }
+    if let Some(roster) = req.agents {
+        if roster.is_empty() {
+            return (
+                StatusCode::BAD_REQUEST,
+                "Keep at least one agent on the roster.",
+            )
+                .into_response();
+        }
+        match build_staff(&st.catalog, Some(&cfg.agents), roster) {
+            Ok(staff) => cfg.agents = staff,
+            Err(e) => return (StatusCode::BAD_REQUEST, e).into_response(),
+        }
     }
     let snapshot = cfg.clone();
     drop(guard);
@@ -1053,6 +1100,8 @@ struct OnboardingAgent {
     #[serde(default)]
     color: Option<String>,
     #[serde(default)]
+    role: Option<String>,
+    #[serde(default)]
     profile: Option<personality::Profile>,
 }
 
@@ -1080,31 +1129,20 @@ struct OnboardingReq {
     composio: Option<config::ComposioLink>,
 }
 
-async fn api_onboarding(State(st): State<AppState>, Json(req): Json<OnboardingReq>) -> Response {
-    if req.company_name.trim().is_empty() || req.user_name.trim().is_empty() {
-        return (
-            StatusCode::BAD_REQUEST,
-            "Company and user name are required.",
-        )
-            .into_response();
-    }
-    if req.agents.is_empty() {
-        return (StatusCode::BAD_REQUEST, "Pick at least one agent.").into_response();
-    }
-    // Re-running onboarding preserves previous personalities unless updated here.
-    let previous = st.config.read().await.clone();
+/// Build the crew from requested agent ids, keeping saved personalities for
+/// agents that were already on the roster and filling defaults for new ones.
+fn build_staff(
+    catalog: &[agents::AgentDef],
+    previous_agents: Option<&[config::ConfigAgent]>,
+    req_agents: Vec<OnboardingAgent>,
+) -> Result<Vec<config::ConfigAgent>, String> {
     let mut staff = Vec::new();
-    for a in req.agents {
-        let Some(def) = agents::find(&st.catalog, &a.id) else {
-            return (
-                StatusCode::BAD_REQUEST,
-                format!("Unknown agent id: {}", a.id),
-            )
-                .into_response();
+    for a in req_agents {
+        let Some(def) = agents::find(catalog, &a.id) else {
+            return Err(format!("Unknown agent id: {}", a.id));
         };
-        let mut profile = previous
-            .as_ref()
-            .and_then(|c| c.agents.iter().find(|x| x.id == def.id))
+        let mut profile = previous_agents
+            .and_then(|prev| prev.iter().find(|x| x.id == def.id))
             .map(|x| x.profile.clone())
             .unwrap_or_default();
         if let Some(p) = a.profile {
@@ -1123,6 +1161,17 @@ async fn api_onboarding(State(st): State<AppState>, Json(req): Json<OnboardingRe
             .color
             .filter(|c| c.starts_with('#') && c.len() == 7)
             .unwrap_or_else(|| def.division_color.clone());
+        // Team role: explicit choice wins, else keep the saved one, else subagent.
+        let role = a
+            .role
+            .filter(|r| r == "advisor" || r == "subagent")
+            .or_else(|| {
+                previous_agents
+                    .and_then(|prev| prev.iter().find(|x| x.id == def.id))
+                    .map(|x| x.role.clone())
+                    .filter(|r| r == "advisor" || r == "subagent")
+            })
+            .unwrap_or_else(|| "subagent".to_string());
         staff.push(config::ConfigAgent {
             id: def.id.clone(),
             display_name: if a.display_name.trim().is_empty() {
@@ -1138,9 +1187,34 @@ async fn api_onboarding(State(st): State<AppState>, Json(req): Json<OnboardingRe
             color,
             division: def.division.clone(),
             division_label: def.division_label.clone(),
+            role,
             profile,
         });
     }
+    Ok(staff)
+}
+
+async fn api_onboarding(State(st): State<AppState>, Json(req): Json<OnboardingReq>) -> Response {
+    if req.company_name.trim().is_empty() || req.user_name.trim().is_empty() {
+        return (
+            StatusCode::BAD_REQUEST,
+            "Company and user name are required.",
+        )
+            .into_response();
+    }
+    if req.agents.is_empty() {
+        return (StatusCode::BAD_REQUEST, "Pick at least one agent.").into_response();
+    }
+    // Re-running onboarding preserves previous personalities unless updated here.
+    let previous = st.config.read().await.clone();
+    let staff = match build_staff(
+        &st.catalog,
+        previous.as_ref().map(|c| c.agents.as_slice()),
+        req.agents,
+    ) {
+        Ok(s) => s,
+        Err(e) => return (StatusCode::BAD_REQUEST, e).into_response(),
+    };
     let prov_summary = providers::active_summary(&*st.providers.read().await);
     let comp_cache = composio::load_cache(&st.data_dir);
     let composio_link = req.composio.unwrap_or(config::ComposioLink {
@@ -2251,5 +2325,124 @@ async fn main() {
         Err(e) => {
             eprintln!("Could not bind {addr}: {e}");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn def(id: &str, name: &str) -> agents::AgentDef {
+        agents::AgentDef {
+            id: id.to_string(),
+            name: name.to_string(),
+            description: format!("{name} does the thing"),
+            emoji: "🤖".to_string(),
+            color: "#000000".to_string(),
+            vibe: String::new(),
+            division: "engineering".to_string(),
+            division_label: "Engineering".to_string(),
+            division_color: "#3B82F6".to_string(),
+            headers: Vec::new(),
+            responsibilities: Vec::new(),
+            skills: Vec::new(),
+            tools: Vec::new(),
+            capabilities: Vec::new(),
+            default_title: format!("{name} Lead"),
+            default_traits: vec!["pragmatic".to_string()],
+        }
+    }
+
+    fn saved_agent(id: &str) -> config::ConfigAgent {
+        config::ConfigAgent {
+            id: id.to_string(),
+            display_name: "Old Name".to_string(),
+            emoji: "🛠️".to_string(),
+            color: "#123456".to_string(),
+            division: "engineering".to_string(),
+            division_label: "Engineering".to_string(),
+            role: "subagent".to_string(),
+            profile: personality::Profile {
+                title: "Custom Title".to_string(),
+                archetype: String::new(),
+                traits: vec!["precise".to_string()],
+                tone: "playful".to_string(),
+                verbosity: "detailed".to_string(),
+                greeting: String::new(),
+                catchphrase: String::new(),
+                purpose: "Saved purpose".to_string(),
+            },
+        }
+    }
+
+    fn req(id: &str, profile: Option<personality::Profile>) -> OnboardingAgent {
+        OnboardingAgent {
+            id: id.to_string(),
+            display_name: String::new(),
+            emoji: String::new(),
+            color: None,
+            role: None,
+            profile,
+        }
+    }
+
+    #[test]
+    fn keeps_saved_profile_and_fills_defaults_for_new_agents() {
+        let catalog = vec![def("a", "Alpha"), def("b", "Beta")];
+        let previous = vec![saved_agent("a")];
+        let staff = build_staff(
+            &catalog,
+            Some(&previous),
+            vec![req("a", None), req("b", None)],
+        )
+        .unwrap();
+        assert_eq!(staff.len(), 2);
+        // Existing member keeps their saved personality; an empty display
+        // name falls back to the catalog name (clients send the saved one).
+        assert_eq!(staff[0].display_name, "Alpha");
+        assert_eq!(staff[0].profile.title, "Custom Title");
+        assert_eq!(staff[0].profile.tone, "playful");
+        // New member falls back to the catalog defaults.
+        assert_eq!(staff[1].display_name, "Beta");
+        assert_eq!(staff[1].profile.title, "Beta Lead");
+        assert_eq!(staff[1].profile.traits, vec!["pragmatic".to_string()]);
+        assert_eq!(staff[1].profile.purpose, "Beta does the thing");
+        assert_eq!(staff[1].role, "subagent");
+    }
+
+    #[test]
+    fn role_explicit_wins_then_saved_then_subagent() {
+        let catalog = vec![def("a", "Alpha"), def("b", "Beta")];
+        let mut saved = saved_agent("a");
+        saved.role = "advisor".to_string();
+        let previous = vec![saved];
+        // Explicit role on the request wins…
+        let mut r = req("a", None);
+        r.role = Some("subagent".to_string());
+        // …saved role applies when the request omits it…
+        let staff = build_staff(&catalog, Some(&previous), vec![r, req("b", None)]).unwrap();
+        assert_eq!(staff[0].role, "subagent");
+        assert_eq!(staff[1].role, "subagent");
+        // …and an invalid value falls back to subagent.
+        let mut bad = req("a", None);
+        bad.role = Some("boss".to_string());
+        let staff = build_staff(&catalog, Some(&previous), vec![bad]).unwrap();
+        assert_eq!(staff[0].role, "advisor");
+    }
+
+    #[test]
+    fn explicit_profile_overrides_saved_one() {
+        let catalog = vec![def("a", "Alpha")];
+        let previous = vec![saved_agent("a")];
+        let mut p = personality::Profile::default();
+        p.tone = "formal".to_string();
+        let staff = build_staff(&catalog, Some(&previous), vec![req("a", Some(p))]).unwrap();
+        assert_eq!(staff[0].profile.tone, "formal");
+    }
+
+    #[test]
+    fn unknown_agent_id_is_an_error() {
+        let catalog = vec![def("a", "Alpha")];
+        assert!(build_staff(&catalog, None, vec![req("nope", None)]).is_err());
     }
 }
