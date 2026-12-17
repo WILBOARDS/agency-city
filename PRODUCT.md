@@ -10,17 +10,17 @@ web
 
 Non-technical operators who run a small agency of AI agents on their own computer. They want to hand work to the agents and see what happened, without writing code. Confirmed in the interview.
 
-Open decision: who installs and starts the shared project. Operators use the app, but the current start command is `cargo run` in a terminal, which a non-technical operator may not have.
+The operator installs and starts the app themselves, with no terminal. The intended delivery is a packaged launcher (installer or executable) that the operator double-clicks. Confirmed by the operator. It is not built: the current start command is `cargo run` in a terminal.
 
 ## Product Purpose
 
 Agency City is a local workspace where AI agents live as residents of a small city. Each agent has a house. When the operator calls one in chat, it walks to company HQ, works, and streams its reply back. Loops let agents do recurring work on a schedule and report back without being asked.
 
-Success is not yet defined. Open decision.
+Success is a daily habit built on Loops: operators come back every day and let Loops run recurring work on their own. Confirmed by the operator. No metric or target is set yet.
 
 ## Positioning
 
-Agents are visible residents of a shared city, not rows in a settings dashboard. Simulated replies run locally at zero API-token cost, and real AI providers can be added with the operator's own keys. Inferred from the repository and README; not yet confirmed by the operator.
+Agents are visible residents of a shared city, not rows in a settings dashboard. Simulated replies run locally at zero API-token cost, and real AI providers can be added with the operator's own keys. Confirmed by the operator.
 
 ## Operating Context
 
@@ -36,13 +36,13 @@ Agents are visible residents of a shared city, not rows in a settings dashboard.
 - Backend: Rust with Axum 0.8. Frontend: vanilla JavaScript and CSS with no bundler or npm.
 - Persistence: plain JSON files in `agency-city/data/`. The SQLite plan in `prompt v1.2.txt` is not built.
 - Secrets: stored in the OS credential store and never sent to frontend JavaScript.
-- Platform: Windows-oriented today (Git path probe, Windows Credential Manager). The spec asks for Windows and Linux where possible.
-- Open decision: whether macOS and Linux are supported platforms for the shared release.
+- Platform: Windows-oriented today (Git path probe, Windows Credential Manager). The shared release is meant to support Windows, macOS, and Linux. Confirmed by the operator. macOS and Linux support is not built.
+- Distribution: a packaged launcher for each supported OS is the intended route. Not built.
 - Terminology: residents, houses, HQ, work site, Loops, Crew.
 
 ## Brand Commitments
 
-- Name: "Agency City" is the working name. Keeping it is not yet confirmed.
+- Name: "Agency City" is the name to keep. Confirmed by the operator.
 - Each resident has a name, emoji, colour, and personality, and those traits change how the agent replies.
 
 ## Evidence on Hand
