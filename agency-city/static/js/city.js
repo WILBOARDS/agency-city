@@ -6,12 +6,35 @@
   const chars = new Map();   // id -> { el, homeX, officeX, at }
   let tickerTimer = null;
 
+  const reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+
   function setNight(on) {
     A.state.night = on;
     const city = $("#city");
     if (city) city.classList.toggle("night", on);
     const btn = $("#btn-night");
-    if (btn) btn.textContent = on ? "☀️" : "🌙";
+    if (btn) {
+      const label = on ? "Switch to day" : "Switch to night";
+      btn.textContent = on ? "☀️" : "🌙";
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+    }
+  }
+
+  // Houses and HQ are clickable scenery. Give them button semantics so they
+  // can be reached and used from the keyboard and named for a screen reader.
+  function makeActionable(el, key, label, activate) {
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("aria-label", label);
+    el.dataset.cityKey = key;
+    el.onclick = activate;
+    el.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activate();
+      }
+    };
   }
 
   function ticker(text) {
@@ -71,6 +94,9 @@
     const pwrap = $("#props");
     const fwrap = $("#fireflies");
     if (!bwrap) return;
+    // The street is rebuilt on every resize; keep keyboard focus on the same house.
+    const focused = document.activeElement && document.activeElement.dataset
+      ? document.activeElement.dataset.cityKey : null;
     bwrap.innerHTML = "";
     cwrap.innerHTML = "";
     pwrap.innerHTML = "";
@@ -138,7 +164,8 @@
       '<div class="entrance"></div>', '</div>', '<div class="steps"></div>', '<div class="plate"></div>',
     ].join("");
     hq.querySelector(".plate").textContent = (cfg.companyName || "Agency") + " HQ";
-    hq.onclick = () => A.focusComposer("All hands — ");
+    makeActionable(hq, "hq", (cfg.companyName || "Agency") + " HQ — message all agents",
+      () => A.focusComposer("All hands — "));
     bwrap.appendChild(hq);
 
     crew.forEach((a, i) => {
@@ -156,7 +183,8 @@
       ].join("");
       house.querySelector(".sign").textContent = (a.emoji || "") + " " + (a.displayName || a.id);
       house.title = a.displayName + " — " + (a.title || a.role || "");
-      house.onclick = () => A.focusComposer("@" + String(a.displayName || a.id).replace(/\s+/g, "") + " ");
+      makeActionable(house, a.id, "Message " + (a.displayName || a.id),
+        () => A.focusComposer("@" + String(a.displayName || a.id).replace(/\s+/g, "") + " "));
       bwrap.appendChild(house);
 
       const ch = document.createElement("div");
@@ -185,6 +213,11 @@
       s.style.animationDelay = Math.random() * 3 + "s";
       stars.appendChild(s);
     }
+
+    if (focused) {
+      const again = bwrap.querySelector('[data-city-key="' + String(focused).replace(/["\\]/g, "") + '"]');
+      if (again) again.focus({ preventScroll: true });
+    }
   }
 
   function walkTo(agent, targetX, done) {
@@ -195,6 +228,13 @@
     const dist = Math.abs(targetX - startX);
     const speed = 55;
     const dur = Math.max(600, (dist / speed) * 1000);
+    if (reduceMotion.matches) {
+      // No travelling for people who ask for less motion: the resident moves
+      // at once, and the bubble and ticker still say what is happening.
+      el.style.left = targetX + "px";
+      setTimeout(() => { if (token === agent.walkToken && done) done(); }, 700);
+      return;
+    }
     el.classList.add("walking");
     const t0 = performance.now();
     function frame(t) {

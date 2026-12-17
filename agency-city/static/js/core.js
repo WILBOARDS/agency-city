@@ -95,10 +95,16 @@
   function renderTabs() {
     const host = document.getElementById("dock-tabs");
     if (!host) return;
+    // Tabs are rebuilt on every change; keep keyboard focus on the same tab.
+    const focused = document.activeElement && document.activeElement.dataset
+      ? document.activeElement.dataset.panel : null;
     host.innerHTML = "";
     for (const p of panels.values()) {
       const b = document.createElement("button");
+      b.type = "button";
       b.className = "dock-tab" + (p.id === activePanel ? " on" : "");
+      b.dataset.panel = p.id;
+      b.setAttribute("aria-pressed", p.id === activePanel ? "true" : "false");
       b.title = p.title;
       const ic = document.createElement("span");
       ic.className = "ic";
@@ -110,6 +116,7 @@
       b.appendChild(lb);
       b.onclick = () => openDock(p.id);
       host.appendChild(b);
+      if (focused === p.id) b.focus({ preventScroll: true });
     }
   }
 
@@ -141,6 +148,8 @@
     activePanel = id;
     const dock = document.getElementById("dock");
     if (dock) dock.classList.remove("collapsed");
+    const dockBtn = document.getElementById("btn-dock");
+    if (dockBtn) dockBtn.setAttribute("aria-expanded", "true");
     renderTabs();
     mountPanel(id);
     bus.emit("dock:opened", id);
@@ -150,6 +159,8 @@
     const dock = document.getElementById("dock");
     if (!dock) return;
     dock.classList.toggle("collapsed");
+    const dockBtn = document.getElementById("btn-dock");
+    if (dockBtn) dockBtn.setAttribute("aria-expanded", dock.classList.contains("collapsed") ? "false" : "true");
     if (!dock.classList.contains("collapsed") && !activePanel) {
       const first = panels.keys().next();
       if (!first.done) openDock(first.value);

@@ -42,8 +42,8 @@
   font-size: 11px;
   font-weight: 600;
   color: var(--accent);
-  background: rgba(91,140,255,.12);
-  border-radius: 99px;
+  background: var(--accent-tint);
+  border-radius: var(--r-pill);
   padding: 2px 9px;
 }
 .crew-note {
@@ -54,15 +54,15 @@
   margin-top: 5px;
 }
 .crew-note code {
-  font-family: Consolas, "SF Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 4px;
   padding: 0 4px;
 }
-.crew-ok { color: #7ee2a0; font-size: 12px; font-weight: 600; }
-.crew-warn { color: #ffc97a; font-size: 12px; font-weight: 600; }
+.crew-ok { color: var(--ok-text); font-size: 12px; font-weight: 600; }
+.crew-warn { color: var(--warn-text); font-size: 12px; font-weight: 600; }
 
 /* ---------- roster ---------- */
 .crew-roster {
@@ -80,7 +80,7 @@
   color: var(--text);
   background: var(--panel-2);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   padding: 9px 11px;
   cursor: pointer;
   transition: border-color .15s, background .15s, transform .12s;
@@ -94,7 +94,7 @@
   flex: none;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -103,7 +103,7 @@
   border: 1px solid rgba(255,255,255,.14);
   box-shadow: inset 0 -6px 10px rgba(0,0,0,.25);
 }
-.crew-av.lg { width: 42px; height: 42px; font-size: 22px; border-radius: 12px; }
+.crew-av.lg { width: 42px; height: 42px; font-size: 22px; border-radius: var(--r-lg); }
 .crew-row-main { min-width: 0; flex: 1; }
 .crew-row-top {
   display: flex;
@@ -122,7 +122,7 @@
   font-weight: 600;
   color: var(--muted);
   border: 1px solid var(--line);
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   padding: 1px 7px;
   white-space: nowrap;
 }
@@ -146,9 +146,9 @@
   font-size: 10.5px;
   font-weight: 600;
   color: var(--accent);
-  background: rgba(91,140,255,.12);
+  background: var(--accent-tint);
   border: 1px solid rgba(91,140,255,.3);
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   padding: 1px 8px;
 }
 
@@ -158,7 +158,7 @@
   padding: 26px 16px;
   background: var(--panel-2);
   border: 1px dashed var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
 }
 .crew-empty-ico { font-size: 28px; margin-bottom: 6px; }
 .crew-empty p { font-size: 14px; font-weight: 600; }
@@ -168,7 +168,7 @@
 .crew-editor {
   background: var(--panel-2);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   padding: 12px;
   box-shadow: 0 10px 26px rgba(0,0,0,.28);
 }
@@ -192,7 +192,7 @@
   flex: none;
   background: none;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   color: var(--muted);
   width: 26px;
   height: 26px;
@@ -206,8 +206,7 @@
   padding: 10px 11px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-left: 2px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
 }
 .crew-origin-head {
   display: flex;
@@ -222,13 +221,13 @@
   color: var(--muted);
 }
 .crew-ro {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: .05em;
   text-transform: uppercase;
   color: var(--muted);
   border: 1px solid var(--line);
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   padding: 1px 8px;
 }
 .crew-origin-note { color: var(--muted); font-size: 11.5px; margin-top: 5px; line-height: 1.5; }
@@ -264,8 +263,8 @@
   width: 100%;
   background: var(--panel);
   color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-md);
   padding: 8px 11px;
   font: inherit;
   font-size: 13px;
@@ -283,7 +282,7 @@
   flex: none;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--r-md);
   color: var(--text);
   font-size: 12px;
   font-weight: 600;
@@ -291,7 +290,7 @@
   white-space: nowrap;
   transition: border-color .15s, color .15s;
 }
-.crew-mini:hover { border-color: var(--accent); color: #fff; }
+.crew-mini:hover { border-color: var(--accent); color: var(--on-accent); }
 .crew-mini.ghost { background: none; color: var(--muted); }
 
 .crew-suggest {
@@ -302,7 +301,7 @@
   padding: 7px 9px;
   background: rgba(91,140,255,.1);
   border: 1px solid rgba(91,140,255,.32);
-  border-radius: 10px;
+  border-radius: var(--r-md);
 }
 .crew-suggest-t { font-size: 12.5px; color: var(--text); }
 .crew-suggest-t strong { color: var(--accent); }
@@ -317,7 +316,7 @@
 .crew-emoji {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   padding: 4px 0;
   font-size: 15px;
   line-height: 1.2;
@@ -340,7 +339,7 @@
 .crew-swatch {
   width: 22px;
   height: 22px;
-  border-radius: 7px;
+  border-radius: var(--r-sm);
   background: var(--c);
   border: 1px solid rgba(255,255,255,.18);
   padding: 0;
@@ -357,7 +356,7 @@
   padding: 0;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   cursor: pointer;
 }
 
@@ -366,7 +365,7 @@
 .crew-trait {
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   color: var(--muted);
   font-size: 11.5px;
   font-weight: 600;
@@ -375,7 +374,7 @@
 }
 .crew-trait:hover { border-color: var(--accent); color: var(--text); }
 .crew-trait.on {
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
   background: rgba(91,140,255,.22);
 }
@@ -387,12 +386,12 @@
   gap: 3px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
 }
 .crew-seg {
   background: none;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--r-sm);
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
@@ -401,9 +400,9 @@
 }
 .crew-seg:hover { color: var(--text); }
 .crew-seg.on {
-  color: #fff;
-  background: var(--accent);
-  border-color: var(--accent);
+  color: var(--on-accent);
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
 }
 
 /* ---------- actions ---------- */
@@ -415,7 +414,7 @@
 }
 .crew-btn {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--panel);
   color: var(--text);
   font: inherit;
@@ -424,7 +423,7 @@
   padding: 8px 18px;
   transition: border-color .15s, background .15s, opacity .15s;
 }
-.crew-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.crew-btn.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .crew-btn.primary:hover { filter: brightness(1.08); }
 .crew-btn.ghost { background: none; color: var(--muted); }
 .crew-btn.ghost:hover { color: var(--text); border-color: var(--accent); }
@@ -435,7 +434,7 @@
 .crew-sec {
   background: var(--panel-2);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   padding: 12px;
 }
 .crew-sec .crew-field { margin-bottom: 12px; }
@@ -446,7 +445,7 @@
 .crew-skills li {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 8px 10px;
 }
 .crew-skill-top {
@@ -459,7 +458,7 @@
   font-size: 10.5px;
   color: var(--muted);
   border: 1px solid var(--line);
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   padding: 1px 7px;
   white-space: nowrap;
   overflow: hidden;
@@ -482,7 +481,7 @@
   color: var(--muted);
 }
 .crew-resolved code {
-  font-family: Consolas, "SF Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text);
   background: var(--panel);
