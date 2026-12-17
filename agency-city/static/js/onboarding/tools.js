@@ -34,7 +34,7 @@
         "</div>" +
         '<p class="ob-hint" style="margin-top:0">Connect Composio to unlock cloud toolkits & MCP endpoints alongside local tools. Stored in OS credential storage. A failed or empty key never blocks continuing.</p>' +
         '<div class="ob-row">' +
-          '<input id="ob-comp-key" class="ob-input" style="flex:1" type="password" autocomplete="off" placeholder="' + (comp.hasKey ? "Key saved (" + esc(comp.keyHint) + ") — enter new key to update" : "Enter your Composio API key") + '">' +
+          '<input id="ob-comp-key" aria-label="Composio API key" class="ob-input" style="flex:1" type="password" autocomplete="off" placeholder="' + (comp.hasKey ? "Key saved (" + esc(comp.keyHint) + ") — enter new key to update" : "Enter your Composio API key") + '">' +
           '<button type="button" class="btn primary sm" id="ob-comp-verify">Verify connection</button>' +
           (comp.hasKey ? '<button type="button" class="btn danger sm" id="ob-comp-del">Remove</button>' : "") +
         "</div>" +
@@ -44,7 +44,7 @@
         '<div class="ob-card-head">' +
           '<h3>Tools Catalog <span class="ob-badge info">' + Object.keys(d.tools).length + " enabled</span></h3>" +
           '<div class="ob-row">' +
-            '<input id="ob-skill-dir" class="ob-input" style="width:220px;padding:6px 10px" placeholder="Import local skills folder…">' +
+            '<input id="ob-skill-dir" aria-label="Skills folder to import" class="ob-input" style="width:220px;padding:6px 10px" placeholder="Import local skills folder…">' +
             '<button type="button" class="btn ghost sm" id="ob-skill-scan">Import Folder</button>' +
           "</div>" +
         "</div>" +
@@ -55,7 +55,7 @@
               return '<button type="button" class="ob-tab' + (kindFilter === k ? " on" : "") + '" data-kf="' + k + '">' + labels[k] + "</button>";
             }).join("") +
           "</div>" +
-          '<input id="ob-tool-search" class="ob-input" style="width:210px;padding:6px 10px" placeholder="Filter tools…" value="' + esc(toolFilter) + '">' +
+          '<input id="ob-tool-search" aria-label="Filter tools" class="ob-input" style="width:210px;padding:6px 10px" placeholder="Filter tools…" value="' + esc(toolFilter) + '">' +
         "</div>" +
         '<div id="ob-tools-grid" style="max-height:260px;overflow-y:auto"></div>' +
         '<p class="ob-hint" style="margin-bottom:0">Optional — you can skip this stage entirely or add tools later from Settings.</p>' +

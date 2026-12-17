@@ -332,6 +332,7 @@ Every control shows a 2px Dusk Blue outline with a 2px offset on keyboard focus 
 - **Do** stop the ambient loops (drift, sway, smoke, twinkle, walking) under `prefers-reduced-motion`, and keep changes of state visible.
 - **Do** put white text only on `#3b5bd1`, and draw a text field's edge in `#5f6f98`.
 - **Do** make anything clickable in the town a real button with a name, a tab stop, and Enter and Space handling.
+- **Do** give every field an accessible name, from a visible label where there is one. A placeholder is a hint, not a name. Controls are at least 24px tall (`a11y.css` enforces the floor).
 - **Do** make the chat bubble corner nearest the speaker 4px so it points at them.
 
 ### Don't:

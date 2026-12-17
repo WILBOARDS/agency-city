@@ -14,6 +14,11 @@ html { accent-color: var(--accent); caret-color: var(--accent); scrollbar-color:
 .house:focus-visible, .hq:focus-visible { outline-color: var(--text); outline-offset: 6px; border-radius: 6px; transform: translateY(-3px); }
 .house:focus-visible .sign { opacity: 1; }
 
+/* ---------------- target size ----------------
+   Every button, select and button-like control is at least 24px tall (WCAG
+   2.5.8). Coarse pointers get 44px below. */
+button, [role="button"], select { min-height: 24px; }
+
 /* ---------------- touch ---------------- */
 @media (pointer: coarse) {
   .icon-btn, .plus-btn, .send-btn, .dbtn, .dock-tab, .composer-bar .tool, .btn, .set-nav-item {
