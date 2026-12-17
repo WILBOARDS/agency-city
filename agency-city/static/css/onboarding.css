@@ -70,7 +70,7 @@
   color: #9bb8ff;
   background: rgba(91, 140, 255, 0.14);
   border: 1px solid rgba(91, 140, 255, 0.3);
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   padding: 5px 12px;
   white-space: nowrap;
 }
@@ -96,7 +96,7 @@
 .wizard-step-tab .bar {
   height: 4px;
   width: 100%;
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   background: rgba(255, 255, 255, 0.1);
   transition: background 0.2s ease;
 }
@@ -118,7 +118,7 @@
 }
 
 .wizard-step-tab.active .lbl {
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .wizard-body {
@@ -167,7 +167,7 @@
 
 .ob-req {
   font-size: 11px;
-  color: #fca5a5;
+  color: var(--danger-text);
   font-weight: 500;
 }
 
@@ -177,8 +177,8 @@
   width: 100%;
   background: var(--panel);
   color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-md);
   padding: 10px 12px;
   font: inherit;
   font-size: 13.5px;
@@ -202,8 +202,8 @@
 .ob-error {
   background: rgba(239, 68, 68, 0.12);
   border: 1px solid rgba(239, 68, 68, 0.38);
-  color: #fca5a5;
-  border-radius: 10px;
+  color: var(--danger-text);
+  border-radius: var(--r-md);
   padding: 9px 12px;
   font-size: 12.5px;
   margin-bottom: 14px;
@@ -212,8 +212,8 @@
 .ob-banner {
   background: rgba(34, 197, 94, 0.1);
   border: 1px solid rgba(34, 197, 94, 0.32);
-  color: #86efac;
-  border-radius: 10px;
+  color: var(--ok-text);
+  border-radius: var(--r-md);
   padding: 10px 14px;
   font-size: 13px;
   margin-bottom: 14px;
@@ -227,8 +227,8 @@
 .ob-warn {
   background: rgba(245, 158, 11, 0.1);
   border: 1px solid rgba(245, 158, 11, 0.35);
-  color: #fcd34d;
-  border-radius: 10px;
+  color: var(--warn-text);
+  border-radius: var(--r-md);
   padding: 10px 14px;
   font-size: 12.5px;
   line-height: 1.45;
@@ -237,7 +237,7 @@
 
 .ob-card {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: rgba(13, 18, 32, 0.72);
   padding: 14px 16px;
   margin-bottom: 14px;
@@ -262,7 +262,7 @@
   gap: 4px;
   font-size: 11px;
   font-weight: 600;
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   padding: 2px 9px;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.04);
@@ -270,19 +270,19 @@
 }
 
 .ob-badge.ok {
-  color: #86efac;
+  color: var(--ok-text);
   background: rgba(34, 197, 94, 0.12);
   border-color: rgba(34, 197, 94, 0.35);
 }
 
 .ob-badge.info {
-  color: #93c5fd;
+  color: var(--info-text);
   background: rgba(91, 140, 255, 0.14);
   border-color: rgba(91, 140, 255, 0.35);
 }
 
 .ob-badge.warn {
-  color: #fcd34d;
+  color: var(--warn-text);
   background: rgba(245, 158, 11, 0.12);
   border-color: rgba(245, 158, 11, 0.35);
 }
@@ -319,7 +319,7 @@
   flex-direction: column;
   gap: 8px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--panel);
   padding: 12px;
   cursor: pointer;
@@ -333,7 +333,7 @@
 
 .ob-agent-card.selected {
   border-color: var(--accent);
-  background: rgba(91, 140, 255, 0.13);
+  background: var(--accent-tint);
 }
 
 .ob-agent-card.recommended {
@@ -357,7 +357,7 @@
   height: 34px;
   display: grid;
   place-items: center;
-  border-radius: 9px;
+  border-radius: var(--r-md);
   background: rgba(255, 255, 255, 0.05);
   flex: none;
 }
@@ -396,7 +396,7 @@
 
 .ob-custom-panel {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--panel);
   margin-bottom: 10px;
   overflow: hidden;
@@ -427,14 +427,14 @@
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.03);
   color: var(--muted);
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   padding: 4px 10px;
   font-size: 12px;
   cursor: pointer;
 }
 
 .ob-trait-chip.on {
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
   background: rgba(91, 140, 255, 0.22);
 }
@@ -451,7 +451,7 @@
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--muted);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 8px 14px;
   font-size: 13px;
   font-weight: 600;
@@ -459,7 +459,7 @@
 }
 
 .ob-tab.on {
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
   background: rgba(91, 140, 255, 0.16);
 }
@@ -471,7 +471,7 @@
   gap: 14px;
   border: 1px solid rgba(34, 197, 94, 0.35);
   background: rgba(34, 197, 94, 0.08);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   padding: 14px 16px;
   margin-bottom: 16px;
 }
@@ -503,7 +503,7 @@
   max-height: 260px;
   overflow-y: auto;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--panel);
   margin: 10px 0;
 }
@@ -555,13 +555,13 @@
 .btn.sm {
   padding: 6px 11px;
   font-size: 12px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 
 .btn.danger {
   background: rgba(239, 68, 68, 0.14);
   border-color: rgba(239, 68, 68, 0.35);
-  color: #fca5a5;
+  color: var(--danger-text);
 }
 
 @media (max-width: 760px) {

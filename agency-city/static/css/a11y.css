@@ -1,0 +1,41 @@
+/* Agency City — accessibility layer.
+   Loads last so it can add to the earlier sheets: keyboard focus, reduced
+   motion, and larger touch targets. */
+
+/* ---------------- browser surfaces ---------------- */
+html { accent-color: var(--accent); caret-color: var(--accent); scrollbar-color: #39435f var(--panel); }
+::selection { background: rgba(91,140,255,.4); color: var(--text); }
+
+/* ---------------- keyboard focus ---------------- */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Houses and HQ are buttons in the street. Lift them and show the name tag
+   the way hover does. */
+.house:focus-visible, .hq:focus-visible { outline-color: var(--text); outline-offset: 6px; border-radius: 6px; transform: translateY(-3px); }
+.house:focus-visible .sign { opacity: 1; }
+
+/* ---------------- touch ---------------- */
+@media (pointer: coarse) {
+  .icon-btn, .plus-btn, .send-btn, .dbtn, .dock-tab, .composer-bar .tool, .btn, .set-nav-item {
+    min-height: 44px; min-width: 44px;
+  }
+}
+
+/* ---------------- reduced motion ----------------
+   Ambient loops stop; changes of state (a reply arriving, a panel opening,
+   a house lighting up) still show. */
+@media (prefers-reduced-motion: reduce) {
+  .cloud, .sun, .stars i, .firefly, .tree .fol, .house .chimney i,
+  .hq .antenna::after, .char.walking, .char.walking .legs i, .char.working .badge,
+  .msg .bubble .cursor, .shake {
+    animation: none;
+  }
+  /* Clouds hold still at spread-out spots instead of drifting. */
+  .cloud.c1 { transform: translateX(14vw); transform: translateX(14cqw); }
+  .cloud.c2 { transform: translateX(52vw); transform: translateX(52cqw); }
+  .cloud.c3 { transform: translateX(78vw); transform: translateX(78cqw); }
+  /* Day and night still swap, without the slow cross-fade. */
+  .sky, .celestial, .stars { transition-duration: .3s; }
+  /* Entrances show at once. */
+  .wizard-body, .toast { animation: none; }
+}

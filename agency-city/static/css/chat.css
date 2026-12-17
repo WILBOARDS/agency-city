@@ -12,7 +12,7 @@
   color: var(--muted);
   font-size: 12.5px;
   padding: 6px 11px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   text-align: center;
   box-shadow: none;
 }
@@ -24,7 +24,7 @@
 /* usage / help / roster cards */
 .rep-card {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: linear-gradient(180deg, rgba(23,29,43,.9), rgba(16,20,31,.9));
   padding: 10px 12px;
   min-width: 210px;
@@ -63,7 +63,7 @@
   width: 34px;
   height: 34px;
   flex: none;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--panel-2);
   border: 1px solid var(--line);
   color: var(--muted);
@@ -74,7 +74,7 @@
   justify-content: center;
   transition: color .15s, border-color .15s, background .15s;
 }
-.plus-btn:hover { color: var(--text); border-color: var(--accent); background: rgba(91,140,255,.12); }
+.plus-btn:hover { color: var(--text); border-color: var(--accent); background: var(--accent-tint); }
 
 #chat-text {
   flex: 1;
@@ -83,14 +83,14 @@
   overflow-y: hidden;
   background: var(--panel);
   color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 11px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-lg);
   padding: 10px 12px;
   line-height: 20px;
   min-height: 42px;
   max-height: 180px;
   outline: none;
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-size: 14px;
   box-shadow: inset 0 1px 2px rgba(0,0,0,.4);
   transition: border-color .15s, box-shadow .15s;
@@ -99,16 +99,16 @@
   border-color: var(--accent);
   box-shadow: inset 0 1px 2px rgba(0,0,0,.4), 0 0 0 2px rgba(91,140,255,.16);
 }
-#chat-text::placeholder { color: var(--muted); opacity: .75; }
+#chat-text::placeholder { color: var(--muted); }
 
 .send-btn {
   width: 34px;
   height: 34px;
   flex: none;
-  border-radius: 10px;
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  color: #fff;
+  border-radius: var(--r-md);
+  background: var(--accent-fill);
+  border: 1px solid var(--accent-fill);
+  color: var(--on-accent);
   font-size: 14px;
   display: flex;
   align-items: center;
@@ -130,7 +130,7 @@
   background: transparent;
   border: 1px solid transparent;
   color: var(--muted);
-  border-radius: 7px;
+  border-radius: var(--r-sm);
   padding: 3px 8px;
   font-size: 11.5px;
   white-space: nowrap;
@@ -167,9 +167,9 @@
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  background: rgba(91,140,255,.12);
+  background: var(--accent-tint);
   border: 1px solid rgba(91,140,255,.32);
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   padding: 3px 5px 3px 9px;
   font-size: 11.5px;
   color: var(--text);
@@ -187,7 +187,7 @@
   line-height: 1;
   padding: 0 3px;
 }
-.chip-x:hover { color: #ff7b7b; }
+.chip-x:hover { color: var(--danger); }
 
 /* ---------------- popovers (always above the input) ---------------- */
 .pop-host {
@@ -198,7 +198,7 @@
   z-index: 60;
   background: var(--panel-2);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   box-shadow: 0 -14px 44px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.04);
   padding: 6px;
   max-height: 262px;
@@ -212,7 +212,7 @@
   align-items: flex-start;
   gap: 9px;
   padding: 7px 9px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   cursor: pointer;
 }
 .pop-item:hover, .pop-item.hl { background: rgba(91,140,255,.15); }
@@ -229,14 +229,14 @@
 }
 .pop-badge {
   margin-left: 6px;
-  font-size: 10px;
-  color: #7ee2a0;
+  font-size: 10.5px;
+  color: var(--ok-text);
   background: rgba(34,197,94,.14);
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   padding: 1px 6px;
 }
 .pop-sec {
-  font-size: 10px;
+  font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: .6px;
   color: var(--muted);
@@ -250,8 +250,8 @@
   width: 100%;
   background: var(--panel);
   color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
   padding: 7px 9px;
   outline: none;
   font-size: 13px;
@@ -266,7 +266,7 @@
   gap: 5px;
   border: 1px solid var(--line);
   background: var(--panel);
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   padding: 3px 9px;
   font-size: 12px;
   cursor: pointer;
@@ -278,10 +278,10 @@
 .loop-int { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
 .loop-num { width: 68px; }
 .loop-go {
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  color: #fff;
-  border-radius: 8px;
+  background: var(--accent-fill);
+  border: 1px solid var(--accent-fill);
+  color: var(--on-accent);
+  border-radius: var(--r-sm);
   padding: 7px 13px;
   font-size: 12.5px;
   font-weight: 600;

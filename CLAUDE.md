@@ -20,9 +20,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Static files are served from disk, not embedded. Editing `static/` needs no Rust rebuild, only a reload.
 - No bundler, no npm. Scripts are plain `<script>` tags in `static/index.html`, and load order matters. Each module is a `"use strict"` IIFE attached to the global `window.Agency` (event bus, shared state, API bridge, panel registry, websocket). Use `A.esc()` for HTML escaping.
-- Every `<script>`/`<link>` in `index.html` carries the same `?v=` cache-bust string (currently `0.6`). When you change any static JS/CSS, bump it on all tags together.
+- Every `<script>`/`<link>` in `index.html` carries the same `?v=` cache-bust string (currently `0.7`). When you change any static JS/CSS, bump it on all tags together.
 - A new JS or CSS file needs its tag added to `index.html` in the right order.
-- `static/app.js` is a dead legacy monolith that `index.html` doesn't load. Don't edit it; it's a deletion candidate.
+- `static/css/a11y.css` loads last and owns keyboard focus, reduced motion, and touch-target rules. Put any new focus or motion override there. Shared colour, radius, and font tokens live in `:root` in `static/style.css`.
 
 ## Gotchas
 

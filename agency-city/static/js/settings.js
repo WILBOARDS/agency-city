@@ -385,7 +385,10 @@
     $("#settings-title").textContent = sec.title;
     $("#settings-sub").textContent = sec.sub;
     document.querySelectorAll(".set-nav-item").forEach((b) => {
-      b.classList.toggle("on", b.getAttribute("data-sec") === active);
+      const on = b.getAttribute("data-sec") === active;
+      b.classList.toggle("on", on);
+      if (on) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
     });
     const host = $("#settings-body");
     if (active === "company") host.innerHTML = renderCompany();
@@ -630,6 +633,8 @@
 
   /* ---------------- open / close ---------------- */
 
+  let openedFrom = null;
+
   function open() {
     if (!A.state.onboarded || !A.state.config) return;
     draft = draftFromConfig(A.state.config);
@@ -637,9 +642,15 @@
     toolFilter = "";
     toolsList = null;
     comp = null;
+    openedFrom = document.activeElement;
     $("#settings").classList.remove("hidden");
+    // Everything behind the dialog is out of reach while it is open.
+    const appEl = document.getElementById("app");
+    if (appEl) appEl.setAttribute("inert", "");
     showError("");
     renderBody();
+    const here = document.querySelector(".set-nav-item.on");
+    if (here) here.focus();
     ensureNamesMeta().then(() => {
       if (draft && active === "workforce") renderBody();
     });
@@ -648,6 +659,12 @@
   function close() {
     $("#settings").classList.add("hidden");
     draft = null;
+    const appEl = document.getElementById("app");
+    if (appEl) appEl.removeAttribute("inert");
+    // Put the keyboard back where it was before the dialog opened.
+    const back = openedFrom && document.contains(openedFrom) ? openedFrom : document.getElementById("btn-settings");
+    openedFrom = null;
+    if (back && back.focus && !appEl.classList.contains("hidden")) back.focus();
   }
 
   function isOpen() {

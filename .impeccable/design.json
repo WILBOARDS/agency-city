@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-17T06:05:55Z",
+  "generatedAt": "2026-12-17T06:57:06Z",
   "title": "Design System: Agency City",
   "extensions": {
     "colorMeta": {
@@ -30,6 +30,21 @@
           "#4263d5",
           "#6389ff",
           "#93b4ff",
+          "#c4d7ff",
+          "#ebf2ff"
+        ]
+      },
+      "dusk-blue-pressed": {
+        "role": "primary",
+        "displayName": "Pressed Dusk Blue",
+        "canonical": "oklch(49% 0.184 267)",
+        "tonalRamp": [
+          "#121620",
+          "#1f2c4f",
+          "#2d4694",
+          "#4164d4",
+          "#6289fe",
+          "#92b4ff",
           "#c4d7ff",
           "#ebf2ff"
         ]
@@ -109,6 +124,51 @@
           "#f0f2f6"
         ]
       },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field Line",
+        "canonical": "oklch(55% 0.067 268)",
+        "tonalRamp": [
+          "#14161a",
+          "#282e3a",
+          "#424c68",
+          "#5e6e95",
+          "#8191bb",
+          "#aab7d7",
+          "#d0d7e8",
+          "#eff2f7"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "oklch(100% 0.000 90)",
+        "tonalRamp": [
+          "#161616",
+          "#2e2e2e",
+          "#4d4d4d",
+          "#6f6f6f",
+          "#929292",
+          "#b7b7b7",
+          "#d7d7d7",
+          "#f2f2f2"
+        ]
+      },
+      "chalk-soft": {
+        "role": "neutral",
+        "displayName": "Soft Chalk",
+        "canonical": "oklch(90% 0.024 273)",
+        "tonalRamp": [
+          "#161617",
+          "#2c2e32",
+          "#4a4d57",
+          "#6a6e7d",
+          "#8d92a1",
+          "#b3b7c3",
+          "#d5d7dd",
+          "#f1f2f4"
+        ]
+      },
       "chalk": {
         "role": "neutral",
         "displayName": "Chalk",
@@ -184,21 +244,6 @@
           "#f6f2e5"
         ]
       },
-      "porch-amber-soft": {
-        "role": "status",
-        "displayName": "Soft Porch Amber",
-        "canonical": "oklch(87% 0.115 76)",
-        "tonalRamp": [
-          "#1a150f",
-          "#3a2b15",
-          "#67460c",
-          "#936409",
-          "#b9883b",
-          "#d6b17b",
-          "#e8d4ba",
-          "#f7f1e8"
-        ]
-      },
       "brick-red": {
         "role": "status",
         "displayName": "Brick Red",
@@ -228,6 +273,21 @@
           "#ecd0cf",
           "#f9efef"
         ]
+      },
+      "sky-info": {
+        "role": "status",
+        "displayName": "Sky Info",
+        "canonical": "oklch(81% 0.096 252)",
+        "tonalRamp": [
+          "#12161b",
+          "#212f3f",
+          "#304f71",
+          "#4472a3",
+          "#6796c9",
+          "#98bbe3",
+          "#c7daee",
+          "#edf2f9"
+        ]
       }
     },
     "typographyMeta": {
@@ -255,6 +315,10 @@
         "displayName": "Label",
         "purpose": "Uppercase section labels and the settings nav title."
       },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Tiny status tags and badges; the smallest text size."
+      },
       "mono": {
         "displayName": "Mono",
         "purpose": "Terminal output, working-directory paths and inline code."
@@ -275,6 +339,11 @@
         "name": "toast",
         "value": "0 12px 30px rgba(0,0,0,.45)",
         "purpose": "Toast notifications."
+      },
+      {
+        "name": "dock-overlay",
+        "value": "-18px 0 40px rgba(0,0,0,.5)",
+        "purpose": "Workbench dock floating over the city at 1100px and below."
       },
       {
         "name": "composer-lift",
@@ -325,13 +394,18 @@
       },
       {
         "name": "day-night",
-        "value": "1.5s",
+        "value": "1.5s (.3s under reduced motion)",
         "purpose": "Sky, sun, moon and star change between day and night."
       },
       {
+        "name": "cloud-drift",
+        "value": "transform: translateX(-160px to 105cqw), 70-120s linear infinite",
+        "purpose": "Ambient. Stops under reduced motion."
+      },
+      {
         "name": "walk-cycle",
-        "value": ".35s infinite",
-        "purpose": "Leg swing and 2px bob while a resident walks."
+        "value": ".35s infinite (translate: 0 -2px)",
+        "purpose": "Leg swing and 2px bob while a resident walks. Residents jump to their destination under reduced motion."
       },
       {
         "name": "chimney-puff",
@@ -361,7 +435,7 @@
       "refersTo": "button-primary",
       "description": "The one filled action in a view.",
       "html": "<button class=\"ds-btn-primary\">Continue</button>",
-      "css": ".ds-btn-primary{font-family:'Segoe UI',system-ui,sans-serif;background:#5b8cff;color:#fff;border:1px solid #5b8cff;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}.ds-btn-primary:hover{background:#6e9aff}.ds-btn-primary:focus-visible{outline:2px solid #9bb8ff;outline-offset:2px}.ds-btn-primary:active{background:#3b5bd1}"
+      "css": ".ds-btn-primary{font-family:'Segoe UI',system-ui,sans-serif;background:#3b5bd1;color:#fff;border:1px solid #3b5bd1;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}.ds-btn-primary:hover{background:#3454c8;border-color:#3454c8}.ds-btn-primary:focus-visible{outline:2px solid #5b8cff;outline-offset:2px}.ds-btn-primary:active{background:#2f4fc0}"
     },
     {
       "name": "Ghost Button",
@@ -393,7 +467,7 @@
       "refersTo": "bubble-agent",
       "description": "User and agent messages; the corner nearest the speaker is cut to 4px.",
       "html": "<div class=\"ds-msgs\"><div class=\"ds-user\">Summarise today's tasks</div><div class=\"ds-agent\">Three tasks are open. Want the list?</div></div>",
-      "css": ".ds-msgs{font-family:'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;padding:14px;background:#10141f;width:300px}.ds-user,.ds-agent{padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.5;max-width:88%}.ds-user{align-self:flex-end;background:#5b8cff;color:#fff;border-bottom-right-radius:4px}.ds-agent{align-self:flex-start;background:#171d2b;color:#e8ecf5;border:1px solid #26304a;border-bottom-left-radius:4px}"
+      "css": ".ds-msgs{font-family:'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;padding:14px;background:#10141f;width:300px}.ds-user,.ds-agent{padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.5;max-width:88%}.ds-user{align-self:flex-end;background:#3b5bd1;color:#fff;border-bottom-right-radius:4px}.ds-agent{align-self:flex-start;background:#171d2b;color:#e8ecf5;border:1px solid #26304a;border-bottom-left-radius:4px}"
     },
     {
       "name": "Composer Field",
@@ -401,7 +475,7 @@
       "refersTo": "input-composer",
       "description": "Chat input: a recessed well with an accent focus ring.",
       "html": "<textarea class=\"ds-field\" rows=\"1\" placeholder=\"Message an agent. Use @ to mention.\"></textarea>",
-      "css": ".ds-field{font-family:'Segoe UI',system-ui,sans-serif;width:300px;resize:none;background:#10141f;color:#e8ecf5;border:1px solid #26304a;border-radius:11px;padding:10px 12px;font-size:14px;line-height:20px;min-height:42px;outline:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.4);transition:border-color .15s,box-shadow .15s}.ds-field::placeholder{color:#8b95ad;opacity:.75}.ds-field:hover{border-color:#3b5bd1}.ds-field:focus{border-color:#5b8cff;box-shadow:inset 0 1px 2px rgba(0,0,0,.4),0 0 0 2px rgba(91,140,255,.16)}"
+      "css": ".ds-field{font-family:'Segoe UI',system-ui,sans-serif;width:300px;resize:none;background:#10141f;color:#e8ecf5;border:1px solid #5f6f98;border-radius:12px;padding:10px 12px;font-size:14px;line-height:20px;min-height:42px;outline:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.4);transition:border-color .15s,box-shadow .15s}.ds-field::placeholder{color:#8b95ad}.ds-field:hover{border-color:#3b5bd1}.ds-field:focus{border-color:#5b8cff;box-shadow:inset 0 1px 2px rgba(0,0,0,.4),0 0 0 2px rgba(91,140,255,.16)}"
     },
     {
       "name": "Token Badge",
@@ -452,7 +526,7 @@
       "One interaction accent: Dusk Blue.",
       "A hand-built CSS town: gradients, clip-paths, and small animated details, with no images.",
       "Emoji as icons and as resident faces.",
-      "Compact type: most text is 11 to 14px in Segoe UI, with Consolas for terminal output.",
+      "Compact type: most text is 10.5 to 14px in Segoe UI, with Consolas for terminal output.",
       "Day and night apply to the town only. The chrome stays dark in both."
     ],
     "rules": [
@@ -467,13 +541,23 @@
         "section": "colors"
       },
       {
+        "name": "The Fill Contrast Rule",
+        "body": "White text sits only on Deep Dusk Blue. Dusk Blue (#5b8cff) is for text, borders, and focus on dark surfaces, where it passes; behind white it measures 3.2:1 and fails.",
+        "section": "colors"
+      },
+      {
+        "name": "The Field Edge Rule",
+        "body": "A text field's edge uses Field Line, not Hairline. Hairline is for dividers and for edges around controls that carry a text label.",
+        "section": "colors"
+      },
+      {
         "name": "The Tint-Not-Fill Rule",
         "body": "Selected, hover, and \"on\" states are the accent or status colour at 10 to 18% over the surface, with a full-colour border. A solid fill is reserved for the primary action and the user's own message.",
         "section": "colors"
       },
       {
         "name": "The Small Voice Rule",
-        "body": "Chrome text is 11 to 14px. Larger type is only for wizard and settings page titles. Hierarchy comes from weight and from `Fog` versus `Chalk`, not from size jumps.",
+        "body": "Chrome text is 10.5 to 14px. Larger type is only for wizard and settings page titles. Hierarchy comes from weight and from `Fog` versus `Chalk`, not from size jumps.",
         "section": "typography"
       },
       {
@@ -493,8 +577,11 @@
       "**Do** keep green for \"on, working, or free\" and amber for \"paid or warning\", as in the token badge.",
       "**Do** use 10px radii for buttons, inputs, and cards, and 99px for every pill and badge.",
       "**Do** use emoji as icons, to match the residents.",
-      "**Do** keep chrome type between 11 and 14px in Segoe UI, and use Consolas for terminal and path text.",
+      "**Do** keep chrome type between 10.5 and 14px in Segoe UI, and use Consolas for terminal and path text.",
       "**Do** keep scene effects (clouds, smoke, fireflies, window glow) inside the city.",
+      "**Do** stop the ambient loops (drift, sway, smoke, twinkle, walking) under `prefers-reduced-motion`, and keep changes of state visible.",
+      "**Do** put white text only on `#3b5bd1`, and draw a text field's edge in `#5f6f98`.",
+      "**Do** make anything clickable in the town a real button with a name, a tab stop, and Enter and Space handling.",
       "**Do** make the chat bubble corner nearest the speaker 4px so it points at them."
     ],
     "donts": [
@@ -503,6 +590,8 @@
       "**Don't** use a drop shadow on a surface that sits flat in the layout. Reserve shadows for overlays, popovers, toasts, and the composer lift.",
       "**Don't** swap the emoji icons for an icon font or an image set.",
       "**Don't** use a resident's own colour for a control or status.",
+      "**Don't** put white text on `#5b8cff`. It measures 3.2:1.",
+      "**Don't** animate layout properties (`left`, `margin`) for ambient motion. Use `transform` or `translate`.",
       "**Don't** put gradient or animated decoration inside dock panels, chat, or settings.",
       "**Don't** add a larger heading size to create hierarchy in a panel. Use weight and the Chalk and Fog contrast instead."
     ]

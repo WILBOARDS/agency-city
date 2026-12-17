@@ -111,10 +111,12 @@
     let rec = bubbles.get(key);
     if (rec) return rec;
     const w = mk("div", "msg agent");
+    w.setAttribute("aria-busy", "true");   // announced once, when the reply is complete
     w.appendChild(mk("div", "who", agentLabel(agentId)));
     const b = mk("div", "bubble");
     const txt = mk("span", "txt");
     const cur = mk("span", "cursor");
+    cur.setAttribute("aria-hidden", "true");
     b.appendChild(txt);
     b.appendChild(cur);
     w.appendChild(b);
@@ -152,6 +154,7 @@
   function onChatEnd(ev) {
     const rec = bubbles.get(ev.chatId + "::" + ev.agentId);
     if (!rec) return;
+    rec.wrap.setAttribute("aria-busy", "false");
     clearStatus(rec);
     if (rec.cur && rec.cur.parentNode) rec.cur.parentNode.removeChild(rec.cur);
   }
@@ -171,9 +174,9 @@
     '  <div class="pop-host" id="chat-pop" hidden></div>',
     '  <div class="chip-strip" id="chat-chips" hidden></div>',
     '  <div class="composer-row">',
-    '    <button type="button" class="plus-btn" id="chat-plus" title="Add to this message">＋</button>',
-    '    <textarea id="chat-text" rows="1" spellcheck="false" placeholder="Message the agency — @mention an agent, / for commands, ! for shell"></textarea>',
-    '    <button type="button" class="send-btn" id="chat-send" title="Send (Enter)">➤</button>',
+    '    <button type="button" class="plus-btn" id="chat-plus" title="Add to this message" aria-label="Add to this message">＋</button>',
+    '    <textarea id="chat-text" rows="1" spellcheck="false" aria-label="Message the agency" placeholder="Message the agency — @mention an agent, / for commands, ! for shell"></textarea>',
+    '    <button type="button" class="send-btn" id="chat-send" title="Send (Enter)" aria-label="Send message">➤</button>',
     '  </div>',
     '  <div class="composer-bar">',
     '    <button type="button" class="tool" data-act="attach">📎 Attach</button>',
@@ -197,13 +200,13 @@
     pathEl = slot.querySelector("#chat-path");
     fileInput = slot.querySelector("#chat-file");
     const plus = slot.querySelector("#chat-plus");
-    const send = slot.querySelector("#chat-send");
+    const sendBtn = slot.querySelector("#chat-send");
 
     plus.addEventListener("click", function () {
       if (popKind === "plus") closePop();
       else showPlusMenu();
     });
-    send.addEventListener("click", function () { send(); });
+    sendBtn.addEventListener("click", function () { send(); });
     ta.addEventListener("input", function () {
       autoGrow();
       updateMenu();
