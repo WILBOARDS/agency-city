@@ -131,7 +131,7 @@
   border: 1px solid transparent;
   color: var(--muted);
   border-radius: var(--r-sm);
-  padding: 3px 8px;
+  padding: 4px 8px;
   font-size: 11.5px;
   white-space: nowrap;
   transition: color .15s, background .15s, border-color .15s;
@@ -292,5 +292,5 @@
 /* narrow chat column */
 @media (max-width: 400px) {
   .rep-grid { grid-template-columns: minmax(0, 1fr); }
-  .tool { padding: 3px 6px; font-size: 11px; }
+  .tool { padding: 4px 6px; font-size: 11px; }
 }

@@ -308,14 +308,55 @@
     }
   }
 
+  /* Give every form control an accessible name. Most fields sit next to a
+     visible <label> or .crew-lab that is not linked to them; this reads that
+     text, so templates keep their markup and screen readers still get a
+     name. Controls that already have a name (aria-label, a wrapping or
+     for= label) are left alone. */
+  const UNNAMED = "input:not([aria-label]):not([aria-labelledby]):not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio])," +
+    "select:not([aria-label]):not([aria-labelledby]),textarea:not([aria-label]):not([aria-labelledby])";
+
+  function labelFor(ctl) {
+    for (let node = ctl, depth = 0; node && depth < 2; node = node.parentElement, depth++) {
+      for (let s = node.previousElementSibling; s; s = s.previousElementSibling) {
+        if (s.matches("input, select, textarea")) break; // that label belongs to another field
+        if (s.matches("label, .crew-lab")) {
+          const t = (s.textContent || "").replace(/\s+/g, " ").trim();
+          if (t) return t;
+        }
+      }
+    }
+    return "";
+  }
+
+  function nameFields(root) {
+    (root || document).querySelectorAll(UNNAMED).forEach((c) => {
+      if (c.labels && c.labels.length) return;
+      const name = labelFor(c) || c.getAttribute("title") || c.getAttribute("placeholder") || "";
+      if (name) c.setAttribute("aria-label", name);
+    });
+  }
+
+  function watchFields() {
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; nameFields(document); });
+    }).observe(document.body, { childList: true, subtree: true });
+    nameFields(document);
+  }
+
   const Agency = {
     state, bus, api, esc, fmtBytes, fmtNum, relTime,
     registerPanel, openDock, toggleDock, toast, refresh,
-    focusComposer, saveProfile, saveSettings, updateTokenBadge,
+    focusComposer, saveProfile, saveSettings, updateTokenBadge, nameFields,
     enterCity: null,
     startWizard: null,
   };
   window.Agency = Agency;
+  if (document.body) watchFields();
+  else document.addEventListener("DOMContentLoaded", watchFields);
 
   const dockBtn = document.getElementById("btn-dock");
   if (dockBtn) dockBtn.onclick = toggleDock;

@@ -41,7 +41,7 @@
         '<div class="ob-card-head"><h3>Work Folder Selection</h3>' + vBadge + "</div>" +
         '<div class="ob-hint" style="margin-top:0">Detected default folder: <code>' + esc(defaultFolder || "workspace") + "</code></div>" +
         '<div class="ob-row" style="margin-bottom:10px">' +
-          '<input id="ob-wf-path" class="ob-input" style="flex:1" type="text" spellcheck="false" value="' + esc(d.workspacePath) + '">' +
+          '<input id="ob-wf-path" class="ob-input" aria-label="Work folder path" style="flex:1" type="text" spellcheck="false" value=""' + esc(d.workspacePath) + '">' +
           '<button type="button" class="btn ghost sm" id="ob-wf-browse">Browse…</button>' +
           '<button type="button" class="btn primary sm" id="ob-wf-validate">Validate</button>' +
         "</div>" +
@@ -217,11 +217,11 @@
     container.innerHTML =
       '<p class="ob-hint" style="margin-top:0">Agency City works fully without GitHub. If you want to clone or push repositories, connect with a Personal Access Token (<code>repo</code> scope) or OAuth Device Flow. A failed connection never blocks onboarding.</p>' +
       '<div class="ob-row" style="margin-bottom:10px">' +
-        '<input id="ob-gh-pat" class="ob-input" style="flex:1" type="password" autocomplete="off" placeholder="ghp_... (Personal Access Token with repo scope)">' +
+        '<input id="ob-gh-pat" aria-label="GitHub personal access token" class="ob-input" style="flex:1" type="password" autocomplete="off" placeholder="ghp_... (Personal Access Token with repo scope)">' +
         '<button type="button" class="btn sm primary" id="ob-gh-pat-btn">Verify PAT</button>' +
       "</div>" +
       '<div class="ob-row">' +
-        '<input id="ob-gh-cid" class="ob-input" style="flex:1" type="text" placeholder="' + (ghStatus.clientIdConfigured ? "OAuth App Client ID configured via .env" : "Optional: GitHub OAuth App Client ID for Device Flow") + '">' +
+        '<input id="ob-gh-cid" aria-label="GitHub OAuth app client ID" class="ob-input" style="flex:1" type="text" placeholder="' + (ghStatus.clientIdConfigured ? "OAuth App Client ID configured via .env" : "Optional: GitHub OAuth App Client ID for Device Flow") + '">' +
         '<button type="button" class="btn sm ghost" id="ob-gh-device-btn">Start OAuth Device Flow</button>' +
       "</div>" +
       '<div id="ob-gh-device-box" style="margin-top:8px"></div>';

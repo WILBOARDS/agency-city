@@ -234,8 +234,8 @@
     const rows = draft.agents.map((a, i) => `
       <div class="set-agent" data-i="${i}">
         <div class="set-agent-top">
-          <input class="ob-input em-in" maxlength="4" value="${esc(a.emoji)}" data-i="${i}" data-f="emoji">
-          <input class="ob-input nm-in" maxlength="24" value="${esc(a.displayName)}" data-i="${i}" data-f="displayName">
+          <input class="ob-input em-in" aria-label="Emoji for ${esc(a.displayName)}" maxlength="4" value="${esc(a.emoji)}" data-i="${i}" data-f="emoji">
+          <input class="ob-input nm-in" aria-label="Display name for ${esc(a.displayName)}" maxlength="24" value="${esc(a.displayName)}" data-i="${i}" data-f="displayName">
           <span class="ob-badge">${esc(a.divisionLabel || a.division || "")}</span>
           <span class="ob-badge ${a.role === "advisor" ? "ok" : ""}">${a.role === "advisor" ? "★ Advisor" : "Subagent"}</span>
           <button type="button" class="remove" data-remove="${i}" title="Remove from the team">✕ Remove</button>
@@ -305,7 +305,7 @@
         (c.connected ? "Connected · " + esc(c.keyHint || "key saved") : "Not connected") + "</span>")}
       <p class="ob-hint" style="margin-top:0">Connect Composio to unlock cloud toolkits & MCP endpoints alongside local tools. The key is stored in OS credential storage.</p>
       <div class="ob-row">
-        <input id="set-comp-key" class="ob-input" style="flex:1;min-width:200px" type="password" autocomplete="off"
+        <input id="set-comp-key" aria-label="Composio API key" class="ob-input" style="flex:1;min-width:200px" type="password" autocomplete="off"
           placeholder="${c.hasKey ? "Key saved (" + esc(c.keyHint || "") + ") — enter a new key to update" : "Enter your Composio API key"}">
         <button type="button" class="btn primary sm" id="set-comp-verify">Verify connection</button>
         ${c.hasKey ? '<button type="button" class="btn ghost sm" id="set-comp-del">Remove</button>' : ""}
@@ -360,19 +360,19 @@
 
     return `<div class="ob-card">${renderComposioCard()}</div>
       <div class="ob-card">
-        ${sectionHead("🧩", "Tools Catalog", `<input id="set-tool-search" class="ob-input" style="width:200px;padding:6px 10px" placeholder="Filter tools…" value="${esc(toolFilter)}">`)}
+        ${sectionHead("🧩", "Tools Catalog", `<input id="set-tool-search" aria-label="Filter tools" class="ob-input" style="width:200px;padding:6px 10px" placeholder="Filter tools…" value="${esc(toolFilter)}">`)}
         ${cards.length
           ? `<div class="set-tool-grid">${cards.map(renderToolCard).join("")}</div>`
           : '<div class="ob-hint" style="padding:8px 0">No matching tools discovered yet.</div>'}
         ${customRows ? `<label class="ob-hint" style="margin:14px 0 6px;font-weight:600">Custom tools (from your config)</label>${customRows}` : ""}
         <div class="ob-row" style="margin-top:12px">
-          <select id="set-ext-kind" class="ob-select" style="width:auto">
+          <select id="set-ext-kind" class="ob-select" aria-label="Extension type" style="width:auto">
             <option value="skill">skill</option>
             <option value="plugin">plugin</option>
             <option value="mcp">mcp</option>
           </select>
-          ${input("set-ext-name", "", 'placeholder="Tool name" style="flex:1;min-width:140px"')}
-          ${input("set-ext-source", "", 'placeholder="Source (optional)" style="flex:1;min-width:140px"')}
+          ${input("set-ext-name", "", 'aria-label="Extension name" placeholder="Tool name" style="flex:1;min-width:140px"')}
+          ${input("set-ext-source", "", 'aria-label="Extension source" placeholder="Source (optional)" style="flex:1;min-width:140px"')}
           <button type="button" class="btn ghost sm" id="set-ext-add">+ Add</button>
         </div>
       </div>`;

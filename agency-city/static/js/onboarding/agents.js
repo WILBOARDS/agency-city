@@ -162,8 +162,8 @@
       '<div class="ob-card">' +
         '<div class="ob-card-head"><h3>Browse All Agents</h3><span class="ob-hint" style="margin:0">Click a card to select/deselect, or Inspect to view full .md details.</span></div>' +
         '<div class="ob-row" style="margin-bottom:10px">' +
-          '<input id="ob-agent-search" class="ob-input" style="flex:1;min-width:200px" type="text" placeholder="Search by role, skill, responsibility…">' +
-          '<select id="ob-agent-div" class="ob-select" style="width:210px">' +
+          '<input id="ob-agent-search" class="ob-input" aria-label="Search agents" style="flex:1;min-width:200px" type="text" placeholder=""Search by role, skill, responsibility…">' +
+          '<select id="ob-agent-div" class="ob-select" aria-label="Filter by category" style="width:210px">' +
             '<option value="">All Categories (' + catalog.length + ")</option>" +
             divisions.map((div) => {
               const def = catalog.find((a) => a.division === div);
@@ -298,8 +298,8 @@
             '<div class="ob-field">' +
               "<label>Display Name (used in @mentions & home sign)</label>" +
               '<div class="ob-row">' +
-                '<input class="ob-input" data-k="emoji" style="width:62px;text-align:center" maxlength="4" value="' + esc(c.emoji) + '">' +
-                '<input class="ob-input" data-k="displayName" style="flex:1" maxlength="24" value="' + esc(c.displayName) + '">' +
+                '<input class="ob-input" data-k="emoji" aria-label="Emoji for ' + esc(c.displayName) + '" style="width:62px;text-align:center" maxlength="4" value="' + esc(c.emoji) + '">' +
+                '<input class="ob-input" data-k="displayName" aria-label="Display name for ' + esc(c.displayName) + '" style="flex:1" maxlength="24" value="' + esc(c.displayName) + '">' +
                 '<button type="button" class="btn sm ghost" data-act="dice" title="Suggest friendly name">🎲</button>' +
               "</div>" +
             "</div>" +
