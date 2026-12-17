@@ -1,0 +1,354 @@
+/* Agency City — Settings overlay (edits everything onboarding configured) */
+
+#settings {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 8, 16, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.settings-shell {
+  width: min(920px, 95vw);
+  height: min(680px, 92vh);
+  display: flex;
+  flex-direction: column;
+  background: rgba(19, 26, 44, 0.96);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(91, 140, 255, 0.22);
+  border-radius: 20px;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.settings-layout {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+/* ---------------- sidebar ---------------- */
+
+.settings-nav {
+  width: 216px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 12px;
+  border-right: 1px solid var(--line);
+  background: rgba(13, 18, 32, 0.55);
+}
+
+.settings-nav .nav-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 12px 8px;
+}
+
+.set-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.set-nav-item .ic {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.set-nav-item:hover {
+  background: rgba(91, 140, 255, 0.08);
+  color: var(--text);
+}
+
+.set-nav-item.on {
+  background: rgba(91, 140, 255, 0.16);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---------------- main column ---------------- */
+
+.settings-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(13, 18, 32, 0.65);
+}
+
+.settings-header h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.settings-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 24px;
+}
+
+.settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  background: rgba(13, 18, 32, 0.65);
+}
+
+.settings-footer-right {
+  display: flex;
+  gap: 10px;
+}
+
+/* ---------------- workforce rows ---------------- */
+
+.set-agent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(13, 18, 32, 0.72);
+}
+
+.set-agent-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.set-agent-top .em-in {
+  width: 52px;
+  text-align: center;
+}
+
+.set-agent-top .nm-in {
+  flex: 1;
+  min-width: 140px;
+}
+
+.set-agent .remove {
+  margin-left: auto;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 4px 9px;
+  font-size: 13px;
+}
+
+.set-agent .remove:hover {
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.set-agent .set-agent-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.set-agent textarea {
+  grid-column: 1 / -1;
+  resize: vertical;
+  min-height: 44px;
+}
+
+/* ---------------- add-from-directory picker ---------------- */
+
+.set-add-list {
+  max-height: 210px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  margin-top: 8px;
+}
+
+.set-add-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-bottom: 1px solid rgba(38, 48, 74, 0.45);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.set-add-item:last-child {
+  border-bottom: none;
+}
+
+.set-add-item:hover {
+  background: rgba(91, 140, 255, 0.1);
+}
+
+.set-add-item .ds {
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.set-add-item .add-tag {
+  color: #93c5fd;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---------------- tool cards (square corners) ---------------- */
+
+.set-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.set-tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 0; /* square, per design */
+  background: rgba(13, 18, 32, 0.72);
+}
+
+.set-tool-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.set-tool-ic {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.set-tool-card .nm {
+  font-weight: 600;
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.set-tool-card .src {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.set-tool-card .ds {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  flex: 1;
+  min-height: 34px;
+}
+
+.set-tool-card .ds .st {
+  color: #86efac;
+}
+
+.set-tool-card .ds .st.warn {
+  color: #fcd34d;
+}
+
+.btn-install {
+  width: 100%;
+  padding: 7px 0;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 0; /* square */
+  border: 1px solid var(--accent);
+  background: rgba(91, 140, 255, 0.14);
+  color: #93c5fd;
+}
+
+.btn-install:hover {
+  background: rgba(91, 140, 255, 0.26);
+}
+
+.btn-install.on {
+  border-color: rgba(34, 197, 94, 0.5);
+  background: rgba(34, 197, 94, 0.12);
+  color: #86efac;
+}
+
+.btn-install.on:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+/* custom (non-catalog) tools */
+.set-ext {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: rgba(13, 18, 32, 0.72);
+}
+
+.set-ext .nm {
+  flex: 1;
+  font-size: 13px;
+}
+
+.set-ext .src {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.set-ext input[type="checkbox"] {
+  accent-color: var(--accent);
+}

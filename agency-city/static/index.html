@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="static/css/chat.css?v=0.6">
 <link rel="stylesheet" href="static/css/dock.css?v=0.6">
 <link rel="stylesheet" href="static/css/crew.css?v=0.6">
+<link rel="stylesheet" href="static/css/settings.css?v=0.6">
 </head>
 <body>
 
@@ -63,7 +64,7 @@
         <span id="token-badge" class="token-badge" title="Agency City runs every reply locally — nothing is sent to a model provider">0 API tokens</span>
         <button id="btn-dock" title="Toggle the workbench" class="icon-btn">🧰</button>
         <button id="btn-night" title="Toggle day/night" class="icon-btn">🌙</button>
-        <button id="btn-reset" title="Redo onboarding" class="icon-btn">⚙️</button>
+        <button id="btn-settings" title="Settings" class="icon-btn">⚙️</button>
       </div>
     </header>
     <div id="messages"></div>
@@ -106,6 +107,46 @@
   </aside>
 </div>
 
+<!-- ============ Settings (edits everything onboarding configured) ============ -->
+<div id="settings" class="hidden">
+  <div class="settings-shell">
+    <div class="settings-layout">
+      <aside class="settings-nav">
+        <div class="nav-title">Settings</div>
+        <button type="button" class="set-nav-item on" data-sec="company"><span class="ic">🏙️</span>Company</button>
+        <button type="button" class="set-nav-item" data-sec="paths"><span class="ic">📁</span>Work Folder</button>
+        <button type="button" class="set-nav-item" data-sec="workforce"><span class="ic">👥</span>Agents</button>
+        <button type="button" class="set-nav-item" data-sec="tools"><span class="ic">🧩</span>Tools &amp; Extensions</button>
+      </aside>
+      <div class="settings-main">
+        <div class="settings-header">
+          <div class="wizard-brand-left">
+            <div class="wizard-logo">⚙️</div>
+            <div>
+              <h1 id="settings-title">Company</h1>
+              <p class="wizard-sub" id="settings-sub">Your agency's identity.</p>
+            </div>
+          </div>
+          <button id="settings-close" class="btn ghost" title="Close settings">✕ Close</button>
+        </div>
+
+        <div class="settings-body">
+          <div id="settings-error" class="ob-error hidden"></div>
+          <div id="settings-body"></div>
+        </div>
+
+        <div class="settings-footer">
+          <button id="settings-rerun" class="btn ghost sm">Re-run onboarding wizard…</button>
+          <div class="settings-footer-right">
+            <button id="settings-cancel" class="btn ghost">Cancel</button>
+            <button id="settings-save" class="btn primary">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toasts" class="toasts"></div>
 
 <script src="static/js/core.js?v=0.6"></script>
@@ -120,5 +161,6 @@
 <script src="static/js/chat.js?v=0.6"></script>
 <script src="static/js/dock.js?v=0.6"></script>
 <script src="static/js/crew.js?v=0.6"></script>
+<script src="static/js/settings.js?v=0.6"></script>
 </body>
 </html>

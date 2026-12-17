@@ -250,21 +250,37 @@ fn basic_auth_header(token: &str) -> String {
         let n = (b0 << 16) | (b1 << 8) | b2;
         out.push(TBL[((n >> 18) & 63) as usize] as char);
         out.push(TBL[((n >> 12) & 63) as usize] as char);
-        out.push(if chunk.len() > 1 { TBL[((n >> 6) & 63) as usize] as char } else { '=' });
-        out.push(if chunk.len() > 2 { TBL[(n & 63) as usize] as char } else { '=' });
+        out.push(if chunk.len() > 1 {
+            TBL[((n >> 6) & 63) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            TBL[(n & 63) as usize] as char
+        } else {
+            '='
+        });
     }
     format!("AUTHORIZATION: basic {out}")
 }
 
 /// Clone a repository into `dest` using an ephemeral auth header (never written to `.git/config`).
-pub async fn clone_into(bin: &str, clone_url: &str, dest: &Path, token: Option<&str>) -> Result<String, String> {
+pub async fn clone_into(
+    bin: &str,
+    clone_url: &str,
+    dest: &Path,
+    token: Option<&str>,
+) -> Result<String, String> {
     if let Some(parent) = dest.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
     let mut cmd = Command::new(bin);
     cmd.env("GIT_TERMINAL_PROMPT", "0");
     if let Some(tok) = token.filter(|t| !t.trim().is_empty()) {
-        cmd.arg("-c").arg(format!("http.extraheader={}", basic_auth_header(tok.trim())));
+        cmd.arg("-c").arg(format!(
+            "http.extraheader={}",
+            basic_auth_header(tok.trim())
+        ));
     }
     let out = cmd
         .arg("clone")
@@ -278,17 +294,29 @@ pub async fn clone_into(bin: &str, clone_url: &str, dest: &Path, token: Option<&
         .map_err(|e| e.to_string())?;
     if !out.status.success() {
         let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
-        return Err(if err.is_empty() { format!("git clone exited with {}", out.status) } else { err });
+        return Err(if err.is_empty() {
+            format!("git clone exited with {}", out.status)
+        } else {
+            err
+        });
     }
     Ok(format!("Cloned {clone_url}"))
 }
 
 /// Initialize git if needed, attach `origin` remote, and perform an initial fetch.
-pub async fn link_remote(bin: &str, root: &Path, remote_url: &str, token: Option<&str>) -> Result<String, String> {
+pub async fn link_remote(
+    bin: &str,
+    root: &Path,
+    remote_url: &str,
+    token: Option<&str>,
+) -> Result<String, String> {
     if !root.join(".git").exists() {
         init(bin, root).await?;
     }
-    if run_git(bin, root, &["remote", "get-url", "origin"]).await.is_ok() {
+    if run_git(bin, root, &["remote", "get-url", "origin"])
+        .await
+        .is_ok()
+    {
         run_git(bin, root, &["remote", "set-url", "origin", remote_url]).await?;
     } else {
         run_git(bin, root, &["remote", "add", "origin", remote_url]).await?;
@@ -296,7 +324,10 @@ pub async fn link_remote(bin: &str, root: &Path, remote_url: &str, token: Option
     let mut cmd = Command::new(bin);
     cmd.env("GIT_TERMINAL_PROMPT", "0").arg("-C").arg(root);
     if let Some(tok) = token.filter(|t| !t.trim().is_empty()) {
-        cmd.arg("-c").arg(format!("http.extraheader={}", basic_auth_header(tok.trim())));
+        cmd.arg("-c").arg(format!(
+            "http.extraheader={}",
+            basic_auth_header(tok.trim())
+        ));
     }
     let out = cmd
         .args(["fetch", "origin"])
@@ -308,7 +339,11 @@ pub async fn link_remote(bin: &str, root: &Path, remote_url: &str, token: Option
         .map_err(|e| e.to_string())?;
     if !out.status.success() {
         let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
-        return Err(if err.is_empty() { format!("git fetch exited with {}", out.status) } else { err });
+        return Err(if err.is_empty() {
+            format!("git fetch exited with {}", out.status)
+        } else {
+            err
+        });
     }
     Ok(format!("Connected remote origin -> {remote_url}"))
 }

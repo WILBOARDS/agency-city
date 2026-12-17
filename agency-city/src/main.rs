@@ -83,7 +83,11 @@ struct StateResp {
 async fn api_state(State(st): State<AppState>) -> Json<StateResp> {
     let cfg = st.config.read().await.clone();
     let prov = st.providers.read().await.clone();
-    let root = workspace::resolve_root(cfg.as_ref().map(|c| c.workspace_path.as_str()).unwrap_or(""));
+    let root = workspace::resolve_root(
+        cfg.as_ref()
+            .map(|c| c.workspace_path.as_str())
+            .unwrap_or(""),
+    );
     let configured = cfg.as_ref().map(|c| c.git_path.clone()).unwrap_or_default();
     let (bin, git_reason) = match git::resolve(&configured).await {
         Some((bin, version)) => (bin, version),
@@ -238,7 +242,11 @@ async fn api_agent_profile(State(st): State<AppState>, Json(req): Json<ProfileRe
     let snapshot = cfg.clone();
     drop(guard);
     if let Err(e) = config::save(&st.data_dir, &snapshot) {
-        return (StatusCode::INTERNAL_SERVER_ERROR, format!("Could not save config: {e}")).into_response();
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("Could not save config: {e}"),
+        )
+            .into_response();
     }
     StatusCode::OK.into_response()
 }
@@ -252,6 +260,17 @@ struct SettingsReq {
     git_path: Option<String>,
     #[serde(default)]
     skills_path: Option<String>,
+    // Everything onboarding configured is editable here too.
+    #[serde(default)]
+    company_name: Option<String>,
+    #[serde(default)]
+    user_name: Option<String>,
+    #[serde(default)]
+    purpose: Option<String>,
+    #[serde(default)]
+    agents: Option<Vec<OnboardingAgent>>,
+    #[serde(default)]
+    extensions: Option<Vec<config::Extension>>,
 }
 
 async fn api_settings(State(st): State<AppState>, Json(req): Json<SettingsReq>) -> Response {
@@ -272,10 +291,50 @@ async fn api_settings(State(st): State<AppState>, Json(req): Json<SettingsReq>) 
     if let Some(p) = req.skills_path {
         cfg.skills_path = p.trim().to_string();
     }
+    if let Some(n) = req.company_name {
+        let n = n.trim().to_string();
+        if n.is_empty() {
+            return (StatusCode::BAD_REQUEST, "Company name cannot be empty.").into_response();
+        }
+        cfg.company_name = n;
+    }
+    if let Some(n) = req.user_name {
+        let n = n.trim().to_string();
+        if n.is_empty() {
+            return (StatusCode::BAD_REQUEST, "Preferred name cannot be empty.").into_response();
+        }
+        cfg.user_name = n;
+    }
+    if let Some(p) = req.purpose {
+        cfg.purpose = p.trim().to_string();
+    }
+    if let Some(exts) = req.extensions {
+        cfg.extensions = exts
+            .into_iter()
+            .filter(|e| !e.name.trim().is_empty())
+            .collect();
+    }
+    if let Some(roster) = req.agents {
+        if roster.is_empty() {
+            return (
+                StatusCode::BAD_REQUEST,
+                "Keep at least one agent on the roster.",
+            )
+                .into_response();
+        }
+        match build_staff(&st.catalog, Some(&cfg.agents), roster) {
+            Ok(staff) => cfg.agents = staff,
+            Err(e) => return (StatusCode::BAD_REQUEST, e).into_response(),
+        }
+    }
     let snapshot = cfg.clone();
     drop(guard);
     if let Err(e) = config::save(&st.data_dir, &snapshot) {
-        return (StatusCode::INTERNAL_SERVER_ERROR, format!("Could not save config: {e}")).into_response();
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("Could not save config: {e}"),
+        )
+            .into_response();
     }
     StatusCode::OK.into_response()
 }
@@ -318,7 +377,12 @@ fn skill_from_dir(dir: &Path, kind: &str, source: &str) -> Option<Skill> {
         }
     }
     if description.is_empty() {
-        description = raw.lines().find(|l| !l.trim().is_empty()).unwrap_or("").trim().to_string();
+        description = raw
+            .lines()
+            .find(|l| !l.trim().is_empty())
+            .unwrap_or("")
+            .trim()
+            .to_string();
     }
     Some(Skill {
         name: dir.file_name()?.to_string_lossy().to_string(),
@@ -344,11 +408,19 @@ async fn probe_cli_binary(bin: &str) -> bool {
 
 async fn api_skills(State(st): State<AppState>) -> Json<Vec<Skill>> {
     let cfg = st.config.read().await.clone();
-    let root = workspace::resolve_root(cfg.as_ref().map(|c| c.workspace_path.as_str()).unwrap_or(""));
+    let root = workspace::resolve_root(
+        cfg.as_ref()
+            .map(|c| c.workspace_path.as_str())
+            .unwrap_or(""),
+    );
     let mut roots: Vec<(PathBuf, String, String)> = Vec::new();
     if let Some(c) = &cfg {
         if !c.skills_path.trim().is_empty() {
-            roots.push((PathBuf::from(c.skills_path.trim()), "skill".into(), "custom".into()));
+            roots.push((
+                PathBuf::from(c.skills_path.trim()),
+                "skill".into(),
+                "custom".into(),
+            ));
         }
     }
     roots.push((root.join("skills"), "skill".into(), "work site".into()));
@@ -365,14 +437,20 @@ async fn api_skills(State(st): State<AppState>) -> Json<Vec<Skill>> {
             "Claude Code".into(),
         ));
     }
-    roots.push((st.agency_path.join("integrations"), "integration".into(), "agency".into()));
+    roots.push((
+        st.agency_path.join("integrations"),
+        "integration".into(),
+        "agency".into(),
+    ));
 
     let mut out: Vec<Skill> = Vec::new();
     for (dir, kind, source) in roots {
         if !dir.is_dir() {
             continue;
         }
-        let Ok(entries) = std::fs::read_dir(&dir) else { continue };
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
         let mut items: Vec<_> = entries.flatten().collect();
         items.sort_by_key(|e| e.file_name());
         for e in items {
@@ -380,13 +458,17 @@ async fn api_skills(State(st): State<AppState>) -> Json<Vec<Skill>> {
             let skill = if path.is_dir() {
                 skill_from_dir(&path, &kind, &source)
             } else if path.extension().is_some_and(|x| x == "md") {
-                let Some(stem) = path.file_stem() else { continue };
+                let Some(stem) = path.file_stem() else {
+                    continue;
+                };
                 let name = stem.to_string_lossy().to_string();
                 // A folder's own README is not a tool.
                 if name.eq_ignore_ascii_case("readme") {
                     continue;
                 }
-                let Ok(raw) = std::fs::read_to_string(&path) else { continue };
+                let Ok(raw) = std::fs::read_to_string(&path) else {
+                    continue;
+                };
                 let description = raw
                     .lines()
                     .find(|l| !l.trim().is_empty() && !l.starts_with('#'))
@@ -425,22 +507,74 @@ async fn api_skills(State(st): State<AppState>) -> Json<Vec<Skill>> {
 
     // Probe real installed Agent CLIs.
     let cli_catalog: &[(&str, &str, &str, &str)] = &[
-        ("Codex CLI", "codex", "OpenAI Codex coding-agent CLI", "OpenAI API key or ChatGPT CLI login"),
-        ("Claude Code", "claude", "Anthropic Claude Code CLI", "Anthropic OAuth / API key"),
-        ("Qwen Code", "qwen", "Alibaba Qwen Code CLI", "Qwen OAuth (/auth) or API key"),
-        ("Gemini CLI", "gemini", "Google Gemini CLI", "Google OAuth or GEMINI_API_KEY"),
-        ("Cursor Agent", "cursor", "Cursor editor / CLI", "Cursor account login"),
-        ("GitHub Copilot CLI", "gh", "GitHub CLI / Copilot", "GitHub OAuth (gh auth login)"),
-        ("OpenCode CLI", "opencode", "OpenCode coding CLI & Zen gateway", "opencode auth or OPENCODE_API_KEY"),
-        ("Windsurf", "windsurf", "Windsurf AI IDE CLI", "Codeium / Windsurf account"),
-        ("Aider", "aider", "Aider terminal pair-programming CLI", "OpenAI / Anthropic / OpenRouter key"),
+        (
+            "Codex CLI",
+            "codex",
+            "OpenAI Codex coding-agent CLI",
+            "OpenAI API key or ChatGPT CLI login",
+        ),
+        (
+            "Claude Code",
+            "claude",
+            "Anthropic Claude Code CLI",
+            "Anthropic OAuth / API key",
+        ),
+        (
+            "Qwen Code",
+            "qwen",
+            "Alibaba Qwen Code CLI",
+            "Qwen OAuth (/auth) or API key",
+        ),
+        (
+            "Gemini CLI",
+            "gemini",
+            "Google Gemini CLI",
+            "Google OAuth or GEMINI_API_KEY",
+        ),
+        (
+            "Cursor Agent",
+            "cursor",
+            "Cursor editor / CLI",
+            "Cursor account login",
+        ),
+        (
+            "GitHub Copilot CLI",
+            "gh",
+            "GitHub CLI / Copilot",
+            "GitHub OAuth (gh auth login)",
+        ),
+        (
+            "OpenCode CLI",
+            "opencode",
+            "OpenCode coding CLI & Zen gateway",
+            "opencode auth or OPENCODE_API_KEY",
+        ),
+        (
+            "Windsurf",
+            "windsurf",
+            "Windsurf AI IDE CLI",
+            "Codeium / Windsurf account",
+        ),
+        (
+            "Aider",
+            "aider",
+            "Aider terminal pair-programming CLI",
+            "OpenAI / Anthropic / OpenRouter key",
+        ),
     ];
     for &(label, bin, desc, auth) in cli_catalog {
         let found = probe_cli_binary(bin).await;
-        if let Some(existing) = out.iter_mut().find(|x| x.kind == "plugin" && x.name.eq_ignore_ascii_case(bin)) {
+        if let Some(existing) = out
+            .iter_mut()
+            .find(|x| x.kind == "plugin" && x.name.eq_ignore_ascii_case(bin))
+        {
             existing.installed = found;
             existing.auth_method = auth.into();
-            existing.status = if found { "installed".into() } else { "not installed".into() };
+            existing.status = if found {
+                "installed".into()
+            } else {
+                "not installed".into()
+            };
         } else {
             out.push(Skill {
                 name: label.into(),
@@ -449,7 +583,11 @@ async fn api_skills(State(st): State<AppState>) -> Json<Vec<Skill>> {
                 description: desc.into(),
                 installed: found,
                 auth_method: auth.into(),
-                status: if found { "installed".into() } else { "not installed".into() },
+                status: if found {
+                    "installed".into()
+                } else {
+                    "not installed".into()
+                },
             });
         }
     }
@@ -471,7 +609,12 @@ async fn api_skills(State(st): State<AppState>) -> Json<Vec<Skill>> {
         }
     }
 
-    out.sort_by(|a, b| a.kind.cmp(&b.kind).then(b.installed.cmp(&a.installed)).then(a.name.cmp(&b.name)));
+    out.sort_by(|a, b| {
+        a.kind
+            .cmp(&b.kind)
+            .then(b.installed.cmp(&a.installed))
+            .then(a.name.cmp(&b.name))
+    });
     Json(out)
 }
 
@@ -580,10 +723,18 @@ async fn api_loop_create(State(st): State<AppState>, Json(req): Json<LoopReq>) -
         .filter(|id| cfg.agents.iter().any(|a| &a.id == id))
         .collect();
     if agent_ids.is_empty() {
-        return (StatusCode::BAD_REQUEST, "Pick at least one agent for the loop.").into_response();
+        return (
+            StatusCode::BAD_REQUEST,
+            "Pick at least one agent for the loop.",
+        )
+            .into_response();
     }
     let interval = req.interval_sec.unwrap_or(300).max(10);
-    let id = format!("loop-{}-{}", now(), st.counter.fetch_add(1, Ordering::Relaxed));
+    let id = format!(
+        "loop-{}-{}",
+        now(),
+        st.counter.fetch_add(1, Ordering::Relaxed)
+    );
     let task = loops::LoopTask {
         id: id.clone(),
         name: req
@@ -677,9 +828,16 @@ struct TreeQuery {
     depth: Option<usize>,
 }
 
-async fn api_files_tree(State(st): State<AppState>, Query(q): Query<TreeQuery>) -> Json<Vec<workspace::FileNode>> {
+async fn api_files_tree(
+    State(st): State<AppState>,
+    Query(q): Query<TreeQuery>,
+) -> Json<Vec<workspace::FileNode>> {
     let cfg = st.config.read().await.clone();
-    let root = workspace::resolve_root(cfg.as_ref().map(|c| c.workspace_path.as_str()).unwrap_or(""));
+    let root = workspace::resolve_root(
+        cfg.as_ref()
+            .map(|c| c.workspace_path.as_str())
+            .unwrap_or(""),
+    );
     Json(workspace::tree(
         &root,
         q.path.as_deref().unwrap_or(""),
@@ -695,7 +853,11 @@ struct ReadQuery {
 
 async fn api_files_read(State(st): State<AppState>, Query(q): Query<ReadQuery>) -> Response {
     let cfg = st.config.read().await.clone();
-    let root = workspace::resolve_root(cfg.as_ref().map(|c| c.workspace_path.as_str()).unwrap_or(""));
+    let root = workspace::resolve_root(
+        cfg.as_ref()
+            .map(|c| c.workspace_path.as_str())
+            .unwrap_or(""),
+    );
     let rel = q.path.clone().unwrap_or_default();
     match workspace::read(&root, &rel, 400_000) {
         Ok(text) => {
@@ -715,7 +877,11 @@ struct TerminalReq {
 
 async fn api_terminal(State(st): State<AppState>, Json(req): Json<TerminalReq>) -> Response {
     let cfg = st.config.read().await.clone();
-    let root = workspace::resolve_root(cfg.as_ref().map(|c| c.workspace_path.as_str()).unwrap_or(""));
+    let root = workspace::resolve_root(
+        cfg.as_ref()
+            .map(|c| c.workspace_path.as_str())
+            .unwrap_or(""),
+    );
     let command = req.command.trim().to_string();
     if command.is_empty() {
         return (StatusCode::BAD_REQUEST, "Nothing to run.").into_response();
@@ -734,7 +900,11 @@ async fn api_terminal(State(st): State<AppState>, Json(req): Json<TerminalReq>) 
 
 async fn api_git_status(State(st): State<AppState>) -> Json<git::GitStatus> {
     let cfg = st.config.read().await.clone();
-    let root = workspace::resolve_root(cfg.as_ref().map(|c| c.workspace_path.as_str()).unwrap_or(""));
+    let root = workspace::resolve_root(
+        cfg.as_ref()
+            .map(|c| c.workspace_path.as_str())
+            .unwrap_or(""),
+    );
     let configured = cfg.as_ref().map(|c| c.git_path.clone()).unwrap_or_default();
     let bin = match git::resolve(&configured).await {
         Some((bin, _)) => bin,
@@ -757,7 +927,11 @@ async fn api_git_status(State(st): State<AppState>) -> Json<git::GitStatus> {
 /// Turn the work site into a git repository. Called from the Git panel.
 async fn api_git_init(State(st): State<AppState>) -> Response {
     let cfg = st.config.read().await.clone();
-    let root = workspace::resolve_root(cfg.as_ref().map(|c| c.workspace_path.as_str()).unwrap_or(""));
+    let root = workspace::resolve_root(
+        cfg.as_ref()
+            .map(|c| c.workspace_path.as_str())
+            .unwrap_or(""),
+    );
     let configured = cfg.as_ref().map(|c| c.git_path.clone()).unwrap_or_default();
     let bin = match git::resolve(&configured).await {
         Some((bin, _)) => bin,
@@ -777,7 +951,11 @@ struct DiffQuery {
 
 async fn api_git_diff(State(st): State<AppState>, Query(q): Query<DiffQuery>) -> Response {
     let cfg = st.config.read().await.clone();
-    let root = workspace::resolve_root(cfg.as_ref().map(|c| c.workspace_path.as_str()).unwrap_or(""));
+    let root = workspace::resolve_root(
+        cfg.as_ref()
+            .map(|c| c.workspace_path.as_str())
+            .unwrap_or(""),
+    );
     let configured = cfg.as_ref().map(|c| c.git_path.clone()).unwrap_or_default();
     let bin = match git::resolve(&configured).await {
         Some((bin, _)) => bin,
@@ -851,7 +1029,11 @@ fn b64_decode(s: &str) -> Vec<u8> {
 
 async fn api_upload(State(st): State<AppState>, Json(req): Json<UploadReq>) -> Response {
     let cfg = st.config.read().await.clone();
-    let root = workspace::resolve_root(cfg.as_ref().map(|c| c.workspace_path.as_str()).unwrap_or(""));
+    let root = workspace::resolve_root(
+        cfg.as_ref()
+            .map(|c| c.workspace_path.as_str())
+            .unwrap_or(""),
+    );
     let safe: String = req
         .name
         .chars()
@@ -862,12 +1044,20 @@ async fn api_upload(State(st): State<AppState>, Json(req): Json<UploadReq>) -> R
     }
     let dir = root.join(".agency").join("uploads");
     if std::fs::create_dir_all(&dir).is_err() {
-        return (StatusCode::INTERNAL_SERVER_ERROR, "Could not make the uploads folder.").into_response();
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Could not make the uploads folder.",
+        )
+            .into_response();
     }
     let target = dir.join(&safe);
     let bytes = b64_decode(&req.content_base64);
     if std::fs::write(&target, &bytes).is_err() {
-        return (StatusCode::INTERNAL_SERVER_ERROR, "Could not write the file.").into_response();
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Could not write the file.",
+        )
+            .into_response();
     }
     let rel = format!(".agency/uploads/{}", safe);
     Json(serde_json::json!({
@@ -894,7 +1084,11 @@ async fn api_agents_recommend(
     State(st): State<AppState>,
     Json(req): Json<RecommendReq>,
 ) -> Json<Vec<agents::Recommendation>> {
-    Json(agents::recommend(&st.catalog, &req.company_name, &req.description))
+    Json(agents::recommend(
+        &st.catalog,
+        &req.company_name,
+        &req.description,
+    ))
 }
 
 #[derive(Deserialize)]
@@ -905,6 +1099,8 @@ struct OnboardingAgent {
     emoji: String,
     #[serde(default)]
     color: Option<String>,
+    #[serde(default)]
+    role: Option<String>,
     #[serde(default)]
     profile: Option<personality::Profile>,
 }
@@ -933,23 +1129,20 @@ struct OnboardingReq {
     composio: Option<config::ComposioLink>,
 }
 
-async fn api_onboarding(State(st): State<AppState>, Json(req): Json<OnboardingReq>) -> Response {
-    if req.company_name.trim().is_empty() || req.user_name.trim().is_empty() {
-        return (StatusCode::BAD_REQUEST, "Company and user name are required.").into_response();
-    }
-    if req.agents.is_empty() {
-        return (StatusCode::BAD_REQUEST, "Pick at least one agent.").into_response();
-    }
-    // Re-running onboarding preserves previous personalities unless updated here.
-    let previous = st.config.read().await.clone();
+/// Build the crew from requested agent ids, keeping saved personalities for
+/// agents that were already on the roster and filling defaults for new ones.
+fn build_staff(
+    catalog: &[agents::AgentDef],
+    previous_agents: Option<&[config::ConfigAgent]>,
+    req_agents: Vec<OnboardingAgent>,
+) -> Result<Vec<config::ConfigAgent>, String> {
     let mut staff = Vec::new();
-    for a in req.agents {
-        let Some(def) = agents::find(&st.catalog, &a.id) else {
-            return (StatusCode::BAD_REQUEST, format!("Unknown agent id: {}", a.id)).into_response();
+    for a in req_agents {
+        let Some(def) = agents::find(catalog, &a.id) else {
+            return Err(format!("Unknown agent id: {}", a.id));
         };
-        let mut profile = previous
-            .as_ref()
-            .and_then(|c| c.agents.iter().find(|x| x.id == def.id))
+        let mut profile = previous_agents
+            .and_then(|prev| prev.iter().find(|x| x.id == def.id))
             .map(|x| x.profile.clone())
             .unwrap_or_default();
         if let Some(p) = a.profile {
@@ -968,6 +1161,17 @@ async fn api_onboarding(State(st): State<AppState>, Json(req): Json<OnboardingRe
             .color
             .filter(|c| c.starts_with('#') && c.len() == 7)
             .unwrap_or_else(|| def.division_color.clone());
+        // Team role: explicit choice wins, else keep the saved one, else subagent.
+        let role = a
+            .role
+            .filter(|r| r == "advisor" || r == "subagent")
+            .or_else(|| {
+                previous_agents
+                    .and_then(|prev| prev.iter().find(|x| x.id == def.id))
+                    .map(|x| x.role.clone())
+                    .filter(|r| r == "advisor" || r == "subagent")
+            })
+            .unwrap_or_else(|| "subagent".to_string());
         staff.push(config::ConfigAgent {
             id: def.id.clone(),
             display_name: if a.display_name.trim().is_empty() {
@@ -983,9 +1187,34 @@ async fn api_onboarding(State(st): State<AppState>, Json(req): Json<OnboardingRe
             color,
             division: def.division.clone(),
             division_label: def.division_label.clone(),
+            role,
             profile,
         });
     }
+    Ok(staff)
+}
+
+async fn api_onboarding(State(st): State<AppState>, Json(req): Json<OnboardingReq>) -> Response {
+    if req.company_name.trim().is_empty() || req.user_name.trim().is_empty() {
+        return (
+            StatusCode::BAD_REQUEST,
+            "Company and user name are required.",
+        )
+            .into_response();
+    }
+    if req.agents.is_empty() {
+        return (StatusCode::BAD_REQUEST, "Pick at least one agent.").into_response();
+    }
+    // Re-running onboarding preserves previous personalities unless updated here.
+    let previous = st.config.read().await.clone();
+    let staff = match build_staff(
+        &st.catalog,
+        previous.as_ref().map(|c| c.agents.as_slice()),
+        req.agents,
+    ) {
+        Ok(s) => s,
+        Err(e) => return (StatusCode::BAD_REQUEST, e).into_response(),
+    };
     let prov_summary = providers::active_summary(&*st.providers.read().await);
     let comp_cache = composio::load_cache(&st.data_dir);
     let composio_link = req.composio.unwrap_or(config::ComposioLink {
@@ -1006,11 +1235,19 @@ async fn api_onboarding(State(st): State<AppState>, Json(req): Json<OnboardingRe
         category: req.category.trim().to_string(),
         workspace_path: {
             let p = req.workspace_path.trim().to_string();
-            let p = if p.is_empty() { "workspace".to_string() } else { p };
+            let p = if p.is_empty() {
+                "workspace".to_string()
+            } else {
+                p
+            };
             let _ = std::fs::create_dir_all(&p);
             p
         },
-        provider: if req.provider.is_empty() { prov_summary } else { req.provider },
+        provider: if req.provider.is_empty() {
+            prov_summary
+        } else {
+            req.provider
+        },
         extensions: req
             .extensions
             .into_iter()
@@ -1018,13 +1255,23 @@ async fn api_onboarding(State(st): State<AppState>, Json(req): Json<OnboardingRe
             .collect(),
         agency_path: st.agency_path.display().to_string(),
         agents: staff,
-        git_path: previous.as_ref().map(|p| p.git_path.clone()).unwrap_or_default(),
-        skills_path: previous.as_ref().map(|p| p.skills_path.clone()).unwrap_or_default(),
+        git_path: previous
+            .as_ref()
+            .map(|p| p.git_path.clone())
+            .unwrap_or_default(),
+        skills_path: previous
+            .as_ref()
+            .map(|p| p.skills_path.clone())
+            .unwrap_or_default(),
         github: github_link,
         composio: composio_link,
     };
     if let Err(e) = config::save(&st.data_dir, &cfg) {
-        return (StatusCode::INTERNAL_SERVER_ERROR, format!("Could not save config: {e}")).into_response();
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("Could not save config: {e}"),
+        )
+            .into_response();
     }
     *st.config.write().await = Some(cfg);
     StatusCode::OK.into_response()
@@ -1090,7 +1337,11 @@ async fn api_providers_byok_upsert(
     Json(req): Json<UpsertByokReq>,
 ) -> Response {
     if req.name.trim().is_empty() || req.base_url.trim().is_empty() {
-        return (StatusCode::BAD_REQUEST, "Provider name and base URL are required.").into_response();
+        return (
+            StatusCode::BAD_REQUEST,
+            "Provider name and base URL are required.",
+        )
+            .into_response();
     }
     let id = if req.id.trim().is_empty() {
         format!("byok-{}", st.counter.fetch_add(1, Ordering::Relaxed))
@@ -1129,7 +1380,8 @@ async fn api_providers_byok_upsert(
     let snapshot = guard.clone();
     drop(guard);
     let _ = providers::save(&st.data_dir, &snapshot);
-    Json(serde_json::json!({ "id": id, "providers": providers::to_view(&snapshot).await })).into_response()
+    Json(serde_json::json!({ "id": id, "providers": providers::to_view(&snapshot).await }))
+        .into_response()
 }
 
 async fn api_providers_byok_delete(
@@ -1139,7 +1391,11 @@ async fn api_providers_byok_delete(
     let _ = providers::delete_byok_secret(&id);
     let mut guard = st.providers.write().await;
     guard.byok.retain(|b| b.id != id);
-    if guard.default_model.as_ref().is_some_and(|m| m.provider_id == id) {
+    if guard
+        .default_model
+        .as_ref()
+        .is_some_and(|m| m.provider_id == id)
+    {
         guard.default_model = None;
     }
     guard.agent_models.retain(|_, m| m.provider_id != id);
@@ -1230,7 +1486,11 @@ struct FreeQuery {
 }
 
 fn truthy_param(v: &Option<String>, default: bool) -> bool {
-    match v.as_deref().map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+    match v
+        .as_deref()
+        .map(|s| s.trim().to_ascii_lowercase())
+        .as_deref()
+    {
         Some("1" | "true" | "yes" | "on") => true,
         Some("0" | "false" | "no" | "off") => false,
         _ => default,
@@ -1284,10 +1544,16 @@ async fn api_providers_settings(
 ) -> Response {
     let mut guard = st.providers.write().await;
     let next_free_only = req.free_only.unwrap_or(guard.free_only);
-    let next_default = req.default_model.unwrap_or_else(|| guard.default_model.clone());
-    let next_agents = req.agent_models.unwrap_or_else(|| guard.agent_models.clone());
+    let next_default = req
+        .default_model
+        .unwrap_or_else(|| guard.default_model.clone());
+    let next_agents = req
+        .agent_models
+        .unwrap_or_else(|| guard.agent_models.clone());
 
-    if let Err(e) = providers::validate_settings_update(&guard, next_free_only, &next_default, &next_agents) {
+    if let Err(e) =
+        providers::validate_settings_update(&guard, next_free_only, &next_default, &next_agents)
+    {
         return (StatusCode::FORBIDDEN, e).into_response();
     }
 
@@ -1653,7 +1919,11 @@ async fn api_chat(State(st): State<AppState>, Json(req): Json<ChatReq>) -> Respo
             path: a.path.clone(),
             name: a.name.clone(),
             size: a.size,
-            kind: if a.kind.is_empty() { "text".into() } else { a.kind.clone() },
+            kind: if a.kind.is_empty() {
+                "text".into()
+            } else {
+                a.kind.clone()
+            },
         })
         .collect();
     let skills: Vec<String> = req.skills.clone();
@@ -1732,7 +2002,11 @@ async fn api_chat(State(st): State<AppState>, Json(req): Json<ChatReq>) -> Respo
         let mut guard = st.config.write().await;
         if let Some(c) = guard.as_mut() {
             for s in &skills {
-                if !c.extensions.iter().any(|e| e.name == *s && e.kind == "skill") {
+                if !c
+                    .extensions
+                    .iter()
+                    .any(|e| e.name == *s && e.kind == "skill")
+                {
                     c.extensions.push(config::Extension {
                         kind: "skill".into(),
                         name: s.clone(),
@@ -1908,7 +2182,11 @@ fn content_type(path: &str) -> &'static str {
 
 async fn static_handler(uri: axum::http::Uri) -> Response {
     let requested = uri.path().trim_start_matches('/');
-    let rel = if requested.is_empty() { "static/index.html" } else { requested };
+    let rel = if requested.is_empty() {
+        "static/index.html"
+    } else {
+        requested
+    };
     if rel.contains("..") {
         return StatusCode::FORBIDDEN.into_response();
     }
@@ -1928,7 +2206,10 @@ async fn main() {
         match a.as_str() {
             "--agency" => agency_arg = args.next(),
             "--port" => {
-                port = args.next().and_then(|p| p.parse::<u16>().ok()).unwrap_or(port);
+                port = args
+                    .next()
+                    .and_then(|p| p.parse::<u16>().ok())
+                    .unwrap_or(port);
             }
             _ => {}
         }
@@ -1946,7 +2227,11 @@ async fn main() {
         .unwrap_or_else(|| PathBuf::from("../agency-agents-main"));
 
     let catalog = agents::scan(&agency_path);
-    eprintln!("Loaded {} agents from {}", catalog.len(), agency_path.display());
+    eprintln!(
+        "Loaded {} agents from {}",
+        catalog.len(),
+        agency_path.display()
+    );
 
     let root_dir = workspace::project_root();
     credentials::load_dotenv(&root_dir);
@@ -1979,7 +2264,10 @@ async fn main() {
         .route("/api/skills/scan", post(api_skills_scan))
         .route("/api/usage", get(api_usage))
         .route("/api/loops", get(api_loops).post(api_loop_create))
-        .route("/api/loops/{id}", patch(api_loop_update).delete(api_loop_delete))
+        .route(
+            "/api/loops/{id}",
+            patch(api_loop_update).delete(api_loop_delete),
+        )
         .route("/api/loops/{id}/run", post(api_loop_run_now))
         .route("/api/files/tree", get(api_files_tree))
         .route("/api/files/read", get(api_files_read))
@@ -1987,9 +2275,18 @@ async fn main() {
         .route("/api/workspace/dirs", get(api_workspace_dirs))
         .route("/api/providers", get(api_providers_get))
         .route("/api/providers/byok", post(api_providers_byok_upsert))
-        .route("/api/providers/byok/{id}", delete(api_providers_byok_delete))
-        .route("/api/providers/byok/{id}/test", post(api_providers_byok_test))
-        .route("/api/providers/coding-agents/{id}/connect", post(api_providers_coding_agent_connect))
+        .route(
+            "/api/providers/byok/{id}",
+            delete(api_providers_byok_delete),
+        )
+        .route(
+            "/api/providers/byok/{id}/test",
+            post(api_providers_byok_test),
+        )
+        .route(
+            "/api/providers/coding-agents/{id}/connect",
+            post(api_providers_coding_agent_connect),
+        )
         .route("/api/providers/free-models", get(api_providers_free_models))
         .route("/api/providers/settings", post(api_providers_settings))
         .route("/api/github/status", get(api_github_status))
@@ -2028,5 +2325,124 @@ async fn main() {
         Err(e) => {
             eprintln!("Could not bind {addr}: {e}");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn def(id: &str, name: &str) -> agents::AgentDef {
+        agents::AgentDef {
+            id: id.to_string(),
+            name: name.to_string(),
+            description: format!("{name} does the thing"),
+            emoji: "🤖".to_string(),
+            color: "#000000".to_string(),
+            vibe: String::new(),
+            division: "engineering".to_string(),
+            division_label: "Engineering".to_string(),
+            division_color: "#3B82F6".to_string(),
+            headers: Vec::new(),
+            responsibilities: Vec::new(),
+            skills: Vec::new(),
+            tools: Vec::new(),
+            capabilities: Vec::new(),
+            default_title: format!("{name} Lead"),
+            default_traits: vec!["pragmatic".to_string()],
+        }
+    }
+
+    fn saved_agent(id: &str) -> config::ConfigAgent {
+        config::ConfigAgent {
+            id: id.to_string(),
+            display_name: "Old Name".to_string(),
+            emoji: "🛠️".to_string(),
+            color: "#123456".to_string(),
+            division: "engineering".to_string(),
+            division_label: "Engineering".to_string(),
+            role: "subagent".to_string(),
+            profile: personality::Profile {
+                title: "Custom Title".to_string(),
+                archetype: String::new(),
+                traits: vec!["precise".to_string()],
+                tone: "playful".to_string(),
+                verbosity: "detailed".to_string(),
+                greeting: String::new(),
+                catchphrase: String::new(),
+                purpose: "Saved purpose".to_string(),
+            },
+        }
+    }
+
+    fn req(id: &str, profile: Option<personality::Profile>) -> OnboardingAgent {
+        OnboardingAgent {
+            id: id.to_string(),
+            display_name: String::new(),
+            emoji: String::new(),
+            color: None,
+            role: None,
+            profile,
+        }
+    }
+
+    #[test]
+    fn keeps_saved_profile_and_fills_defaults_for_new_agents() {
+        let catalog = vec![def("a", "Alpha"), def("b", "Beta")];
+        let previous = vec![saved_agent("a")];
+        let staff = build_staff(
+            &catalog,
+            Some(&previous),
+            vec![req("a", None), req("b", None)],
+        )
+        .unwrap();
+        assert_eq!(staff.len(), 2);
+        // Existing member keeps their saved personality; an empty display
+        // name falls back to the catalog name (clients send the saved one).
+        assert_eq!(staff[0].display_name, "Alpha");
+        assert_eq!(staff[0].profile.title, "Custom Title");
+        assert_eq!(staff[0].profile.tone, "playful");
+        // New member falls back to the catalog defaults.
+        assert_eq!(staff[1].display_name, "Beta");
+        assert_eq!(staff[1].profile.title, "Beta Lead");
+        assert_eq!(staff[1].profile.traits, vec!["pragmatic".to_string()]);
+        assert_eq!(staff[1].profile.purpose, "Beta does the thing");
+        assert_eq!(staff[1].role, "subagent");
+    }
+
+    #[test]
+    fn role_explicit_wins_then_saved_then_subagent() {
+        let catalog = vec![def("a", "Alpha"), def("b", "Beta")];
+        let mut saved = saved_agent("a");
+        saved.role = "advisor".to_string();
+        let previous = vec![saved];
+        // Explicit role on the request wins…
+        let mut r = req("a", None);
+        r.role = Some("subagent".to_string());
+        // …saved role applies when the request omits it…
+        let staff = build_staff(&catalog, Some(&previous), vec![r, req("b", None)]).unwrap();
+        assert_eq!(staff[0].role, "subagent");
+        assert_eq!(staff[1].role, "subagent");
+        // …and an invalid value falls back to subagent.
+        let mut bad = req("a", None);
+        bad.role = Some("boss".to_string());
+        let staff = build_staff(&catalog, Some(&previous), vec![bad]).unwrap();
+        assert_eq!(staff[0].role, "advisor");
+    }
+
+    #[test]
+    fn explicit_profile_overrides_saved_one() {
+        let catalog = vec![def("a", "Alpha")];
+        let previous = vec![saved_agent("a")];
+        let mut p = personality::Profile::default();
+        p.tone = "formal".to_string();
+        let staff = build_staff(&catalog, Some(&previous), vec![req("a", Some(p))]).unwrap();
+        assert_eq!(staff[0].profile.tone, "formal");
+    }
+
+    #[test]
+    fn unknown_agent_id_is_an_error() {
+        let catalog = vec![def("a", "Alpha")];
+        assert!(build_staff(&catalog, None, vec![req("nope", None)]).is_err());
     }
 }

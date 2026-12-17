@@ -65,7 +65,10 @@ impl Usage {
         self.agent_shifts += 1;
         let day = today();
         self.per_day.entry(day).or_default().shifts += 1;
-        self.per_agent.entry(agent_id.to_string()).or_default().shifts += 1;
+        self.per_agent
+            .entry(agent_id.to_string())
+            .or_default()
+            .shifts += 1;
     }
 
     pub fn count_loop(&mut self) {
@@ -140,5 +143,8 @@ pub fn load(data_dir: &Path) -> Usage {
 }
 
 pub fn save(data_dir: &Path, u: &Usage) -> std::io::Result<()> {
-    std::fs::write(data_dir.join("usage.json"), serde_json::to_string_pretty(u)?)
+    std::fs::write(
+        data_dir.join("usage.json"),
+        serde_json::to_string_pretty(u)?,
+    )
 }

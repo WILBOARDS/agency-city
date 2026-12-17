@@ -53,7 +53,10 @@ pub fn local_ips() -> Vec<String> {
 
 /// Only loopback and private-range hosts are reachable from the preview.
 fn is_allowed_host(host: &str) -> bool {
-    let h = host.trim().trim_matches(|c| c == '[' || c == ']').to_lowercase();
+    let h = host
+        .trim()
+        .trim_matches(|c| c == '[' || c == ']')
+        .to_lowercase();
     if h == "localhost" || h.ends_with(".localhost") {
         return true;
     }
@@ -166,7 +169,9 @@ pub async fn fetch(url: &str) -> Result<BrowserResponse, String> {
         return Err("no url".into());
     }
     if trimmed.starts_with("https://") {
-        return Err("the local preview speaks http:// only — point it at a local dev server".into());
+        return Err(
+            "the local preview speaks http:// only — point it at a local dev server".into(),
+        );
     }
     let rest = trimmed.strip_prefix("http://").unwrap_or(trimmed);
     let rest = rest.split('#').next().unwrap_or(rest);

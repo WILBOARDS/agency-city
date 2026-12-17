@@ -1,0 +1,510 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T06:05:55Z",
+  "title": "Design System: Agency City",
+  "extensions": {
+    "colorMeta": {
+      "dusk-blue": {
+        "role": "primary",
+        "displayName": "Dusk Blue",
+        "canonical": "oklch(66% 0.179 265)",
+        "tonalRamp": [
+          "#111620",
+          "#1d2c4e",
+          "#294892",
+          "#3b66d1",
+          "#5c8cfb",
+          "#8fb5ff",
+          "#c2d8ff",
+          "#ebf2ff"
+        ]
+      },
+      "dusk-blue-deep": {
+        "role": "primary",
+        "displayName": "Deep Dusk Blue",
+        "canonical": "oklch(52% 0.186 268)",
+        "tonalRamp": [
+          "#121620",
+          "#1f2c50",
+          "#2e4695",
+          "#4263d5",
+          "#6389ff",
+          "#93b4ff",
+          "#c4d7ff",
+          "#ebf2ff"
+        ]
+      },
+      "dusk-blue-soft": {
+        "role": "primary",
+        "displayName": "Soft Dusk Blue",
+        "canonical": "oklch(79% 0.107 267)",
+        "tonalRamp": [
+          "#13161c",
+          "#252d42",
+          "#3a4b77",
+          "#536cab",
+          "#7690d2",
+          "#a1b7e9",
+          "#ccd7f2",
+          "#eef2fa"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "oklch(19% 0.023 269)",
+        "tonalRamp": [
+          "#151617",
+          "#2c2e32",
+          "#494d56",
+          "#696e7c",
+          "#8c92a0",
+          "#b3b7c2",
+          "#d5d7dd",
+          "#f1f2f4"
+        ]
+      },
+      "night-slate": {
+        "role": "neutral",
+        "displayName": "Night Slate",
+        "canonical": "oklch(23% 0.029 266)",
+        "tonalRamp": [
+          "#151618",
+          "#2b2e33",
+          "#484d59",
+          "#676f7f",
+          "#8a92a4",
+          "#b1b7c5",
+          "#d4d7df",
+          "#f1f2f4"
+        ]
+      },
+      "night-well": {
+        "role": "neutral",
+        "displayName": "Night Well",
+        "canonical": "oklch(16% 0.020 266)",
+        "tonalRamp": [
+          "#151617",
+          "#2c2e32",
+          "#494d55",
+          "#696f7a",
+          "#8c929f",
+          "#b3b7c1",
+          "#d5d7dc",
+          "#f1f2f3"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(31% 0.049 267)",
+        "tonalRamp": [
+          "#151619",
+          "#2a2e37",
+          "#454d61",
+          "#626e8b",
+          "#8592b0",
+          "#adb7cf",
+          "#d2d7e4",
+          "#f0f2f6"
+        ]
+      },
+      "chalk": {
+        "role": "neutral",
+        "displayName": "Chalk",
+        "canonical": "oklch(94% 0.013 267)",
+        "tonalRamp": [
+          "#161617",
+          "#2d2e30",
+          "#4b4d52",
+          "#6b6f76",
+          "#8f929a",
+          "#b5b7bd",
+          "#d6d7db",
+          "#f1f2f3"
+        ]
+      },
+      "fog": {
+        "role": "neutral",
+        "displayName": "Fog",
+        "canonical": "oklch(67% 0.037 267)",
+        "tonalRamp": [
+          "#151618",
+          "#2b2e35",
+          "#474d5c",
+          "#656e84",
+          "#8892a9",
+          "#b0b7c9",
+          "#d3d7e1",
+          "#f0f2f5"
+        ]
+      },
+      "lamp-green": {
+        "role": "status",
+        "displayName": "Lamp Green",
+        "canonical": "oklch(72% 0.192 150)",
+        "tonalRamp": [
+          "#0f1911",
+          "#0d371a",
+          "#00601d",
+          "#008a27",
+          "#00b04e",
+          "#72d087",
+          "#b8e5bf",
+          "#e8f6ea"
+        ]
+      },
+      "lamp-green-soft": {
+        "role": "status",
+        "displayName": "Soft Lamp Green",
+        "canonical": "oklch(83% 0.133 154)",
+        "tonalRamp": [
+          "#111813",
+          "#193522",
+          "#155c34",
+          "#19834a",
+          "#48a96c",
+          "#86ca9b",
+          "#c0e1c9",
+          "#eaf5ed"
+        ]
+      },
+      "porch-amber": {
+        "role": "status",
+        "displayName": "Porch Amber",
+        "canonical": "oklch(88% 0.153 92)",
+        "tonalRamp": [
+          "#19160d",
+          "#382d06",
+          "#634900",
+          "#8e6900",
+          "#b38d00",
+          "#d1b560",
+          "#e5d7ae",
+          "#f6f2e5"
+        ]
+      },
+      "porch-amber-soft": {
+        "role": "status",
+        "displayName": "Soft Porch Amber",
+        "canonical": "oklch(87% 0.115 76)",
+        "tonalRamp": [
+          "#1a150f",
+          "#3a2b15",
+          "#67460c",
+          "#936409",
+          "#b9883b",
+          "#d6b17b",
+          "#e8d4ba",
+          "#f7f1e8"
+        ]
+      },
+      "brick-red": {
+        "role": "status",
+        "displayName": "Brick Red",
+        "canonical": "oklch(74% 0.161 22)",
+        "tonalRamp": [
+          "#1e1312",
+          "#472120",
+          "#802d2f",
+          "#b83f44",
+          "#e16566",
+          "#f99996",
+          "#fcc9c6",
+          "#feedec"
+        ]
+      },
+      "brick-red-soft": {
+        "role": "status",
+        "displayName": "Soft Brick Red",
+        "canonical": "oklch(84% 0.089 19)",
+        "tonalRamp": [
+          "#1a1414",
+          "#3d2727",
+          "#6c3e3f",
+          "#9a595b",
+          "#c17d7d",
+          "#dda8a7",
+          "#ecd0cf",
+          "#f9efef"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Wizard and settings page titles."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Company name in the chat header."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Chat bubbles and composer text."
+      },
+      "panel": {
+        "displayName": "Panel",
+        "purpose": "Rows, lists and form fields inside panels."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Notes, hints, sub-labels and the provider line."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase section labels and the settings nav title."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Terminal output, working-directory paths and inline code."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay",
+        "value": "0 32px 90px rgba(0,0,0,.65)",
+        "purpose": "Onboarding and settings shells."
+      },
+      {
+        "name": "popover",
+        "value": "0 -10px 30px rgba(0,0,0,.5)",
+        "purpose": "The @ mention popup above the composer."
+      },
+      {
+        "name": "toast",
+        "value": "0 12px 30px rgba(0,0,0,.45)",
+        "purpose": "Toast notifications."
+      },
+      {
+        "name": "composer-lift",
+        "value": "0 -10px 26px rgba(0,0,0,.28)",
+        "purpose": "Composer bar over the transcript."
+      },
+      {
+        "name": "field-well",
+        "value": "inset 0 1px 2px rgba(0,0,0,.4)",
+        "purpose": "Recessed text inputs."
+      },
+      {
+        "name": "focus-glow",
+        "value": "0 0 0 2px rgba(91,140,255,.16)",
+        "purpose": "Focused composer field, with the accent border."
+      },
+      {
+        "name": "active-tab-rule",
+        "value": "inset 0 2px 0 #5b8cff",
+        "purpose": "Top edge of the selected dock tab."
+      }
+    ],
+    "motion": [
+      {
+        "name": "hover-quick",
+        "value": ".15s",
+        "purpose": "Colour, border and background changes on hover."
+      },
+      {
+        "name": "dock-slide",
+        "value": "width .22s ease, min-width .22s ease",
+        "purpose": "Opening and closing the workbench dock."
+      },
+      {
+        "name": "house-lift",
+        "value": "transform .2s",
+        "purpose": "A house or HQ rises 3px on hover."
+      },
+      {
+        "name": "wizard-fade",
+        "value": ".2s ease, translateY(4px) to 0",
+        "purpose": "Each onboarding stage fading in."
+      },
+      {
+        "name": "toast-in",
+        "value": ".22s ease, translateY(8px) to 0",
+        "purpose": "Toast entry."
+      },
+      {
+        "name": "day-night",
+        "value": "1.5s",
+        "purpose": "Sky, sun, moon and star change between day and night."
+      },
+      {
+        "name": "walk-cycle",
+        "value": ".35s infinite",
+        "purpose": "Leg swing and 2px bob while a resident walks."
+      },
+      {
+        "name": "chimney-puff",
+        "value": "4.2s infinite",
+        "purpose": "Smoke rising from house chimneys."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1100px"
+      },
+      {
+        "name": "medium",
+        "value": "760px"
+      },
+      {
+        "name": "narrow",
+        "value": "400px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled action in a view.",
+      "html": "<button class=\"ds-btn-primary\">Continue</button>",
+      "css": ".ds-btn-primary{font-family:'Segoe UI',system-ui,sans-serif;background:#5b8cff;color:#fff;border:1px solid #5b8cff;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}.ds-btn-primary:hover{background:#6e9aff}.ds-btn-primary:focus-visible{outline:2px solid #9bb8ff;outline-offset:2px}.ds-btn-primary:active{background:#3b5bd1}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Back, Cancel, Skip and Close.",
+      "html": "<button class=\"ds-btn-ghost\">Back</button>",
+      "css": ".ds-btn-ghost{font-family:'Segoe UI',system-ui,sans-serif;background:transparent;color:#e8ecf5;border:1px solid #26304a;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .15s}.ds-btn-ghost:hover{border-color:#3b5bd1}.ds-btn-ghost:focus-visible{outline:2px solid #5b8cff;outline-offset:2px}.ds-btn-ghost:active{background:rgba(91,140,255,.12)}"
+    },
+    {
+      "name": "Dock Button",
+      "kind": "button",
+      "refersTo": "button-dock",
+      "description": "Compact action inside workbench panels.",
+      "html": "<button class=\"ds-dbtn\">Refresh</button>",
+      "css": ".ds-dbtn{font-family:'Segoe UI',system-ui,sans-serif;background:#171d2b;color:#e8ecf5;border:1px solid #26304a;border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer}.ds-dbtn:hover{border-color:#3b5bd1}.ds-dbtn:focus-visible{outline:2px solid #5b8cff;outline-offset:2px}.ds-dbtn:active{background:rgba(91,140,255,.12)}"
+    },
+    {
+      "name": "Dock Tab",
+      "kind": "nav",
+      "refersTo": "dock-tab",
+      "description": "Workbench tab strip; the active tab shows a blue top rule.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab on\">🖥️ Terminal</button><button class=\"ds-tab\">📁 Files</button></div>",
+      "css": ".ds-tabs{display:flex;gap:2px;padding:6px 8px 0;background:#10141f;border-bottom:1px solid #26304a}.ds-tab{font-family:'Segoe UI',system-ui,sans-serif;display:flex;align-items:center;gap:6px;background:none;border:1px solid transparent;border-bottom:none;border-radius:10px 10px 0 0;color:#8b95ad;padding:6px 10px;font-size:12.5px;cursor:pointer}.ds-tab:hover{color:#e8ecf5;background:rgba(91,140,255,.08)}.ds-tab:focus-visible{outline:2px solid #5b8cff;outline-offset:-2px}.ds-tab.on{color:#e8ecf5;background:#171d2b;border-color:#26304a;box-shadow:inset 0 2px 0 #5b8cff}"
+    },
+    {
+      "name": "Chat Bubbles",
+      "kind": "custom",
+      "refersTo": "bubble-agent",
+      "description": "User and agent messages; the corner nearest the speaker is cut to 4px.",
+      "html": "<div class=\"ds-msgs\"><div class=\"ds-user\">Summarise today's tasks</div><div class=\"ds-agent\">Three tasks are open. Want the list?</div></div>",
+      "css": ".ds-msgs{font-family:'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;padding:14px;background:#10141f;width:300px}.ds-user,.ds-agent{padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.5;max-width:88%}.ds-user{align-self:flex-end;background:#5b8cff;color:#fff;border-bottom-right-radius:4px}.ds-agent{align-self:flex-start;background:#171d2b;color:#e8ecf5;border:1px solid #26304a;border-bottom-left-radius:4px}"
+    },
+    {
+      "name": "Composer Field",
+      "kind": "input",
+      "refersTo": "input-composer",
+      "description": "Chat input: a recessed well with an accent focus ring.",
+      "html": "<textarea class=\"ds-field\" rows=\"1\" placeholder=\"Message an agent. Use @ to mention.\"></textarea>",
+      "css": ".ds-field{font-family:'Segoe UI',system-ui,sans-serif;width:300px;resize:none;background:#10141f;color:#e8ecf5;border:1px solid #26304a;border-radius:11px;padding:10px 12px;font-size:14px;line-height:20px;min-height:42px;outline:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.4);transition:border-color .15s,box-shadow .15s}.ds-field::placeholder{color:#8b95ad;opacity:.75}.ds-field:hover{border-color:#3b5bd1}.ds-field:focus{border-color:#5b8cff;box-shadow:inset 0 1px 2px rgba(0,0,0,.4),0 0 0 2px rgba(91,140,255,.16)}"
+    },
+    {
+      "name": "Token Badge",
+      "kind": "chip",
+      "refersTo": "token-badge-zero",
+      "description": "Green when nothing is sent to a provider, amber when real tokens are used.",
+      "html": "<span class=\"ds-badge zero\">0 API tokens</span> <span class=\"ds-badge paid\">1.2k tokens</span>",
+      "css": ".ds-badge{font-family:'Segoe UI',system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.02em;padding:3px 8px;border-radius:99px;white-space:nowrap;border:1px solid}.ds-badge.zero{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.35);color:#7ee2a0}.ds-badge.paid{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.4);color:#fcd34d}"
+    },
+    {
+      "name": "Report Card",
+      "kind": "card",
+      "refersTo": "report-card",
+      "description": "Usage, help and roster output inside chat.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Usage today</div><div class=\"ds-grid\"><span class=\"k\">Messages</span><span class=\"v\">12</span><span class=\"k\">Tokens</span><span class=\"v\">0</span></div><div class=\"ds-foot\">Simulated replies cost nothing.</div></div>",
+      "css": ".ds-card{font-family:'Segoe UI',system-ui,sans-serif;border:1px solid #26304a;border-radius:10px;background:linear-gradient(180deg,rgba(23,29,43,.9),rgba(16,20,31,.9));padding:10px 12px;min-width:210px;color:#e8ecf5}.ds-card-title{font-size:12px;font-weight:700;color:#5b8cff;letter-spacing:.3px;margin-bottom:8px}.ds-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 14px;font-size:12.5px}.ds-grid .k{color:#8b95ad}.ds-grid .v{font-weight:700;text-align:right}.ds-foot{margin-top:8px;padding-top:7px;border-top:1px solid #26304a;color:#8b95ad;font-size:11.5px;line-height:1.45}"
+    },
+    {
+      "name": "Selectable Card",
+      "kind": "card",
+      "refersTo": "report-card",
+      "description": "Onboarding choice card; selected adds a 13% blue tint and a blue border.",
+      "html": "<div class=\"ds-choices\"><button class=\"ds-choice on\"><span class=\"ic\">💼</span><span class=\"lb\">Engineering</span><span class=\"ds\">Build and ship</span></button><button class=\"ds-choice\"><span class=\"ic\">🎨</span><span class=\"lb\">Design</span><span class=\"ds\">Visuals and UX</span></button></div>",
+      "css": ".ds-choices{display:flex;gap:8px}.ds-choice{font-family:'Segoe UI',system-ui,sans-serif;border:1px solid #26304a;border-radius:12px;background:#10141f;color:#e8ecf5;text-align:left;padding:12px 10px;width:130px;cursor:pointer;transition:border-color .15s,background .15s}.ds-choice .ic{font-size:20px}.ds-choice .lb{display:block;font-weight:600;font-size:13px;margin-top:5px}.ds-choice .ds{display:block;color:#8b95ad;font-size:11.5px;margin-top:2px}.ds-choice:hover{border-color:#3b5bd1}.ds-choice:focus-visible{outline:2px solid #5b8cff;outline-offset:2px}.ds-choice.on{border-color:#5b8cff;background:rgba(91,140,255,.13)}"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Short confirmation or error at the bottom right.",
+      "html": "<div class=\"ds-toast ok\">Settings saved</div>",
+      "css": ".ds-toast{font-family:'Segoe UI',system-ui,sans-serif;background:#171d2b;border:1px solid #26304a;color:#e8ecf5;padding:9px 14px;border-radius:10px;font-size:13px;max-width:360px;box-shadow:0 12px 30px rgba(0,0,0,.45)}.ds-toast.ok{border-color:rgba(34,197,94,.45);color:#b8f0cc}"
+    },
+    {
+      "name": "House",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Signature element: a resident's home. Roof takes the resident's colour; windows glow at night when lit.",
+      "html": "<div class=\"ds-house\" style=\"--c:#e0735a\"><div class=\"roof\"></div><div class=\"walls\"><div class=\"win\"></div><div class=\"door\"></div></div></div>",
+      "css": ".ds-house{width:96px;position:relative;margin-top:10px}.ds-house .roof{position:relative;height:32px;margin:0 -7px;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.22)),var(--c,#556);clip-path:polygon(0 100%,50% 0,100% 100%)}.ds-house .walls{height:54px;border-radius:0 0 5px 5px;background:repeating-linear-gradient(0deg,transparent 0 7px,rgba(0,0,0,.16) 7px 8px),linear-gradient(180deg,#26304a,#1b2338);border:1px solid #2e3854;border-top:none;padding:10px 9px 0;display:flex;align-items:flex-start;justify-content:space-between}.ds-house .win{width:21px;height:20px;border-radius:3px;background:linear-gradient(160deg,#9fc3e8 0%,#6f95c4 60%,#587ba8 100%);border:2px solid #39435f}.ds-house .door{width:19px;height:27px;align-self:flex-end;background:linear-gradient(180deg,#43341f,#2b2113);border:1px solid #57452a;border-bottom:none;border-radius:4px 4px 0 0}.ds-house:hover{transform:translateY(-3px)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Town Model",
+    "overview": "",
+    "keyCharacteristics": [
+      "A dark navy interface in three tiers (ink, slate, well) divided by hairlines, not shadows.",
+      "One interaction accent: Dusk Blue.",
+      "A hand-built CSS town: gradients, clip-paths, and small animated details, with no images.",
+      "Emoji as icons and as resident faces.",
+      "Compact type: most text is 11 to 14px in Segoe UI, with Consolas for terminal output.",
+      "Day and night apply to the town only. The chrome stays dark in both."
+    ],
+    "rules": [
+      {
+        "name": "The Lamp Rule",
+        "body": "Green means on, working, or free. Amber means paid or needs attention. Neither is used for decoration. A new status needs a reason to exist before it gets a colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Accent Rule",
+        "body": "Dusk Blue is the only colour that means \"you can act on this\". A resident's own colour belongs to the resident and never replaces the accent on a control.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tint-Not-Fill Rule",
+        "body": "Selected, hover, and \"on\" states are the accent or status colour at 10 to 18% over the surface, with a full-colour border. A solid fill is reserved for the primary action and the user's own message.",
+        "section": "colors"
+      },
+      {
+        "name": "The Small Voice Rule",
+        "body": "Chrome text is 11 to 14px. Larger type is only for wizard and settings page titles. Hierarchy comes from weight and from `Fog` versus `Chalk`, not from size jumps.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Separate surfaces with a 1px Hairline border first. Reach for a shadow only when a surface floats above another one.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Quiet Panel Rule",
+        "body": "Panels never carry scene decoration. Gradients, motion, and glow stay in the town.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** separate surfaces with a 1px `#26304a` Hairline before considering a shadow.",
+      "**Do** use Dusk Blue (`#5b8cff`) as the only interaction accent, and tint selected states at about 12 to 14% instead of filling them.",
+      "**Do** keep green for \"on, working, or free\" and amber for \"paid or warning\", as in the token badge.",
+      "**Do** use 10px radii for buttons, inputs, and cards, and 99px for every pill and badge.",
+      "**Do** use emoji as icons, to match the residents.",
+      "**Do** keep chrome type between 11 and 14px in Segoe UI, and use Consolas for terminal and path text.",
+      "**Do** keep scene effects (clouds, smoke, fireflies, window glow) inside the city.",
+      "**Do** make the chat bubble corner nearest the speaker 4px so it points at them."
+    ],
+    "donts": [
+      "**Don't** build agents as rows in a settings-dashboard table. They are residents who live in the town.",
+      "**Don't** add neon glows, bright gradients, or a second accent colour to panels.",
+      "**Don't** use a drop shadow on a surface that sits flat in the layout. Reserve shadows for overlays, popovers, toasts, and the composer lift.",
+      "**Don't** swap the emoji icons for an icon font or an image set.",
+      "**Don't** use a resident's own colour for a control or status.",
+      "**Don't** put gradient or animated decoration inside dock panels, chat, or settings.",
+      "**Don't** add a larger heading size to create hierarchy in a panel. Use weight and the Chalk and Fog contrast instead."
+    ]
+  }
+}

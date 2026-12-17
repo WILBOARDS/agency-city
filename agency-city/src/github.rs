@@ -108,7 +108,10 @@ pub async fn verify_token(token: &str) -> Result<GitHubUser, String> {
 pub async fn start_device_flow(client_id: &str) -> Result<DeviceFlowStart, String> {
     let cid = client_id.trim();
     if cid.is_empty() {
-        return Err("GitHub OAuth Device Flow requires a GitHub OAuth App Client ID (or use PAT below).".into());
+        return Err(
+            "GitHub OAuth Device Flow requires a GitHub OAuth App Client ID (or use PAT below)."
+                .into(),
+        );
     }
     let client = gh_client()?;
     let res = client
@@ -136,7 +139,10 @@ pub async fn start_device_flow(client_id: &str) -> Result<DeviceFlowStart, Strin
     })
 }
 
-pub async fn poll_device_flow(client_id: &str, device_code: &str) -> Result<DeviceFlowPoll, String> {
+pub async fn poll_device_flow(
+    client_id: &str,
+    device_code: &str,
+) -> Result<DeviceFlowPoll, String> {
     let client = gh_client()?;
     let res = client
         .post("https://github.com/login/oauth/access_token")
@@ -167,10 +173,7 @@ pub async fn poll_device_flow(client_id: &str, device_code: &str) -> Result<Devi
     };
     Ok(DeviceFlowPoll {
         status: status.into(),
-        error: j["error_description"]
-            .as_str()
-            .unwrap_or(&err)
-            .to_string(),
+        error: j["error_description"].as_str().unwrap_or(&err).to_string(),
         user: None,
     })
 }

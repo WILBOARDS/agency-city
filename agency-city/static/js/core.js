@@ -252,8 +252,14 @@
     const st = await api("/api/state");
     state.config = st.config;
     state.workspaceRoot = st.workspaceRoot || "";
+    state.workspacePath = (st.config && st.config.workspacePath) || "";
     state.git = { available: !!st.gitAvailable, reason: st.gitReason || "" };
     state.localIps = st.localIps || [];
+    state.providerSummary = st.providerSummary || "";
+    state.freeOnly = !!st.freeOnly;
+    updateTokenBadge();
+    // The roster may have changed — pull crew, skills, loops and usage again.
+    await refresh("all");
     bus.emit("settings:changed", state);
     return state;
   }

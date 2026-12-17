@@ -251,7 +251,7 @@
     const next = document.getElementById("btn-next");
     const skip = document.getElementById("btn-skip");
     const finish = document.getElementById("btn-finish");
-    const reset = document.getElementById("btn-reset");
+    const settingsBtn = document.getElementById("btn-settings");
 
     if (back) back.onclick = () => goStep(draft.step - 1);
     if (next) next.onclick = handleNext;
@@ -262,10 +262,10 @@
         if (mod && mod.initialize) await mod.initialize(ctx);
       };
     }
-    if (reset) {
-      reset.onclick = () => {
-        if (!confirm("Re-open onboarding? Your current agents and settings will be pre-filled for editing.")) return;
-        startWizard({ fromReset: true });
+    if (settingsBtn) {
+      // The gear opens the settings page; the wizard is reachable from there.
+      settingsBtn.onclick = () => {
+        if (window.Agency.openSettings) window.Agency.openSettings();
       };
     }
   });

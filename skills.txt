@@ -25,6 +25,7 @@ git -C "agent agency/skills/<repo>" pull. To add a new one: git clone --depth 1 
 - https://github.com/google/elephant-goldfish-model.git — EGM: "Design with an elephant. Review with a goldfish." — design/review workflow skills (egm-bootstrap, egm-brainstorm, egm-draft, egm-drift-report, egm-lite, ...). 9 SKILL.md files. Cloned as skills/elephant-goldfish-model.
 - https://github.com/goodnight000/api-anything.git — "The web, as an API for agents": an agent learns a site's API from its own traffic, then any agent can call it as JSON via MCP/CLI. 1 SKILL.md. Cloned as skills/api-anything.
 - https://github.com/morluto/rea.git — REA "Reverse Engineer Anything": lets a coding agent look inside an app/game/website, explain how a feature works down to the binary level, and rebuild it. 8 SKILL.md files. Cloned as skills/rea.
+- https://github.com/erkamyaman/rust-anything.git — Rust Anything: port an app to Rust with a coding agent and prove the port still behaves the same (local behavioral verification, no account). 3 SKILL.md files (skills/, plugin/skills/, directory/skills/); also ships a crates.io/npm CLI. Cloned as skills/rust-anything.
 
 ## REFERENCE ONLY — NOT installed (npx skills add; global installs, excluded on purpose)
 

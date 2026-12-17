@@ -14,6 +14,9 @@ pub struct ConfigAgent {
     pub division: String,
     #[serde(rename = "divisionLabel")]
     pub division_label: String,
+    /// Role in the agent team: "advisor" or "subagent" (empty = subagent).
+    #[serde(default)]
+    pub role: String,
     /// Editable personality & purpose. Missing in older configs → defaults.
     #[serde(default)]
     pub profile: Profile,
